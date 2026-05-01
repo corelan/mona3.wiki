@@ -86,13 +86,13 @@ Compatibility is derived from the registration itself: commands inside the WinDB
 
 **Summary**
 
-Evaluates an expression
+*Evaluates an expression*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Evaluates an expression
@@ -106,6 +106,8 @@ Accepted syntax includes:
     simple math operations
 ```
 
+---
+
 <a id="command-allocmem"></a>
 ## `allocmem`
 
@@ -115,7 +117,7 @@ Accepted syntax includes:
 
 **Summary**
 
-Allocate RWX memory in the debugged process.
+*Allocate RWX memory in the debugged process.*
 
 **Arguments**
 
@@ -126,7 +128,7 @@ Allocate RWX memory in the debugged process.
 - `-force`: use in combination with -fill, in case page was already mapped but you still want to fill the chunk at the desired location. (optional).
 - `-b <byte>`: Specify what byte to write to the desired location. Defaults to '\\x41' (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Allocate RWX memory in the debugged process.
@@ -142,6 +144,8 @@ Optional arguments:
     -b <byte>    : Specify what byte to write to the desired location. Defaults to '\\x41'
 ```
 
+---
+
 <a id="command-assemble"></a>
 ## `assemble`
 
@@ -151,19 +155,21 @@ Optional arguments:
 
 **Summary**
 
-Convert instructions to opcode. Separate multiple instructions with #.
+*Convert instructions to opcode. Separate multiple instructions with #.*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Convert instructions to opcode. Separate multiple instructions with #.
 
 Mandatory argument : -s <instructions> : the sequence of instructions to assemble to opcode
 ```
+
+---
 
 <a id="command-bp"></a>
 ## `bp`
@@ -174,7 +180,7 @@ Mandatory argument : -s <instructions> : the sequence of instructions to assembl
 
 **Summary**
 
-Set a breakpoint at a given address. Without -t, sets a software breakpoint (INT 3). With -t, sets a hardware breakpoint (uses debug registers DR0-DR3 on Immunity, 'ba' on WinDBG).
+*Set a breakpoint at a given address. Without -t, sets a software breakpoint (INT 3). With -t, sets a hardware breakpoint (uses debug registers DR0-DR3 on Immunity, 'ba' on WinDBG).*
 
 **Arguments**
 
@@ -183,7 +189,7 @@ Set a breakpoint at a given address. Without -t, sets a software breakpoint (INT
 - `-if <condition>`: condition expression for the breakpoint. WinDBG example: -if "eax==0" Immunity example: -if "EAX==0" (evaluated via LogBpHook) WinDBG only: (optional).
 - `-c "windbg cmd;windbg cmd"`: windbg command(s) to execute when breakpoint gets hit The commands must be in between double quotes, and separated by semi-colons. If WinDBG truncates -c at the first ';', use '|' instead. Mona will convert '|' back to ';' before setting the breakpoint. (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Set a breakpoint at a given address.
@@ -219,6 +225,8 @@ Optional arguments :
 			Example: -c ".printf #-----Breakpoint hit at 0x%p\\n#,@$ip|u @$ip L 1|r|.echo -----|gc"
 ```
 
+---
+
 <a id="command-bpseh"></a>
 ## `bpseh`
 
@@ -228,17 +236,19 @@ Optional arguments :
 
 **Summary**
 
-Sets a breakpoint on all current SEH Handler function pointers
+*Sets a breakpoint on all current SEH Handler function pointers*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Sets a breakpoint on all current SEH Handler function pointers
 ```
+
+---
 
 <a id="command-breakfunc"></a>
 ## `breakfunc`
@@ -249,7 +259,7 @@ Sets a breakpoint on all current SEH Handler function pointers
 
 **Summary**
 
-Set a breakpoint on exported or imported function(s) of the selected modules.
+*Set a breakpoint on exported or imported function(s) of the selected modules.*
 
 **Arguments**
 
@@ -258,7 +268,7 @@ Set a breakpoint on exported or imported function(s) of the selected modules.
 - `-s <func,func,func>`: specify function names. If you want a bp on all functions, set -s to * WinDBG only: (optional).
 - `-c "windbg cmd;windbg cmd"`: windbg command(s) to execute when breakpoint gets hit The commands must be in between double quotes, and separated by semi-colons. If WinDBG truncates -c at the first ';', use '|' instead. Mona will convert '|' back to ';' before setting the breakpoint. (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Set a breakpoint on exported or imported function(s) of the selected modules. 
@@ -282,6 +292,8 @@ Optional arguments:
 			Example: -c ".printf #-----Breakpoint hit at 0x%p\\n#,@$ip|u @$ip L 1|r|.echo -----|gc"
 ```
 
+---
+
 <a id="command-bytearray"></a>
 ## `bytearray`
 
@@ -291,7 +303,7 @@ Optional arguments:
 
 **Summary**
 
-Creates a byte array, can be used to find bad characters
+*Creates a byte array, can be used to find bad characters*
 
 **Arguments**
 
@@ -300,7 +312,7 @@ Creates a byte array, can be used to find bad characters
 - `-e`: optional ending hex, example: '\\xff' Example: -s \\x01 -e \\x7f to have all bytes from 0x01 to 0x7f -s \\xff -e \\x7f to have all bytes from 0xff to 0x7f in reverse (optional).
 - `-r`: show array backwards (reversed), starting at \\xff Output will be written to bytearray.txt (raw bytes + Python 2/3 code), and binary output will be written to bytearray.bin (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Creates a byte array, can be used to find bad characters
@@ -318,6 +330,8 @@ Optional arguments:
     and binary output will be written to bytearray.bin
 ```
 
+---
+
 <a id="command-changeacl"></a>
 ## `changeacl`
 
@@ -327,14 +341,14 @@ Optional arguments:
 
 **Summary**
 
-Change the ACL of a given page.
+*Change the ACL of a given page.*
 
 **Arguments**
 
 - `-a <address>`: Address belonging to the page that needs to be changed (arguments).
 - `-acl <level>`: New ACL. Valid values include N,R,RW,W,X,RX,RWX/RXW,XW,GUARD,NOCACHE,WC You can also use full names such as PAGE_READWRITE, PAGE_EXECUTE_READ, etc. (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Change the ACL of a given page.
@@ -343,6 +357,8 @@ Arguments:
 	-acl <level>   : New ACL. Valid values include N,R,RW,W,X,RX,RWX/RXW,XW,GUARD,NOCACHE,WC
 					 You can also use full names such as PAGE_READWRITE, PAGE_EXECUTE_READ, etc.
 ```
+
+---
 
 <a id="command-cleanlog"></a>
 ## `cleanlog`
@@ -353,14 +369,14 @@ Arguments:
 
 **Summary**
 
-Free up some diskspace by removing old log files from workingfolder This command only works if you have an active workingfolder set For instance: !mona config -set workingfolder c:\logs\%%p
+*Free up some diskspace by removing old log files from workingfolder This command only works if you have an active workingfolder set For instance: !mona config -set workingfolder c:\logs\%%p*
 
 **Arguments**
 
 - `-d <number>`: Minimum age of the log file to delete (default: 30). Set to -d 0 to do a full cleanup (optional).
 - `-stat`: Show matching files and age/size statistics without deleting anything (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Free up some diskspace by removing old log files from workingfolder
@@ -382,6 +398,8 @@ Optional arguments:
     -stat        : Show matching files and age/size statistics without deleting anything
 ```
 
+---
+
 <a id="command-compare"></a>
 ## `compare`
 
@@ -391,7 +409,7 @@ Optional arguments:
 
 **Summary**
 
-Compare a file created by mona's bytearray/msfvenom/gdb/hex/xxd/hexdump/ollydbg with a copy in memory.
+*Compare a file created by mona's bytearray/msfvenom/gdb/hex/xxd/hexdump/ollydbg with a copy in memory.*
 
 **Arguments**
 
@@ -401,7 +419,7 @@ Compare a file created by mona's bytearray/msfvenom/gdb/hex/xxd/hexdump/ollydbg 
 - `-unicode`: perform unicode search. Note: input should *not* be unicode, it will be expanded automatically (optional).
 - `-t`: input file type format. If no file type format is specified, I will try to guess the input file type format. (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Compare a file created by mona's bytearray/msfvenom/gdb/hex/xxd/hexdump/ollydbg with a copy in memory.
@@ -421,6 +439,8 @@ Optional argument :
     'raw', 'hexdump', 'js-unicode', 'dword', 'xxd', 'byte-array', 'hexstring', 'hexdump-C', 'classic-hexdump', 'escaped-hexes', 'msfvenom-powershell', 'gdb', 'ollydbg', 'msfvenom-ruby', 'msfvenom-c', 'msfvenom-carray', 'msfvenom-python'
 ```
 
+---
+
 <a id="command-config"></a>
 ## `config`
 
@@ -430,13 +450,13 @@ Optional argument :
 
 **Summary**
 
-Change config of mona.py Available options are : -get   <parameter> -set   <parameter> <value> -add   <parameter> <value_to_add> -del   <parameter> <value_to_del> -clear <parameter> -list
+*Change config of mona.py Available options are : -get   <parameter> -set   <parameter> <value> -add   <parameter> <value_to_add> -del   <parameter> <value_to_del> -clear <parameter> -list*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Change config of mona.py
@@ -470,6 +490,8 @@ This will affect clickable links and help output.
     (note: the # (hashtag) will be replaced with !)
 ```
 
+---
+
 <a id="command-copy"></a>
 ## `copy`
 
@@ -479,7 +501,7 @@ This will affect clickable links and help output.
 
 **Summary**
 
-Copies bytes from one location to another.
+*Copies bytes from one location to another.*
 
 **Arguments**
 
@@ -487,7 +509,7 @@ Copies bytes from one location to another.
 - `-dst <address>`: The destination address (arguments).
 - `-n <number>`: The number of bytes to copy (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Copies bytes from one location to another.
@@ -498,6 +520,8 @@ Arguments:
     -n <number>       : The number of bytes to copy
 ```
 
+---
+
 <a id="command-dump"></a>
 ## `dump`
 
@@ -507,7 +531,7 @@ Arguments:
 
 **Summary**
 
-Dump the specified memory range to a file. Either the end address or the size of buffer needs to be specified.
+*Dump the specified memory range to a file. Either the end address or the size of buffer needs to be specified.*
 
 **Arguments**
 
@@ -516,7 +540,7 @@ Dump the specified memory range to a file. Either the end address or the size of
 - `-n <size>`: the number of bytes to copy (size of the buffer) (optional).
 - `-e <address>`: the end address of the copy (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Dump the specified memory range to a file. Either the end address or the size of
@@ -531,6 +555,8 @@ Optional arguments:
     -e <address> : the end address of the copy
 ```
 
+---
+
 <a id="command-dumplog"></a>
 ## `dumplog`
 
@@ -540,7 +566,7 @@ Optional arguments:
 
 **Summary**
 
-Dump objects present in alloc/free log file
+*Dump objects present in alloc/free log file*
 
 **Arguments**
 
@@ -550,7 +576,7 @@ Dump objects present in alloc/free log file
 - `-s <number>`: Only take allocated chunks of this exact size into consideration (optional).
 - `-nofree`: Ignore all free() events, show all allocations (including those that were freed) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Dump all objects recorded in an alloc/free log
@@ -570,6 +596,8 @@ Optional arguments:
     -nofree           : Ignore all free() events, show all allocations (including those that were freed)
 ```
 
+---
+
 <a id="command-dumpobj"></a>
 ## `dumpobj`
 
@@ -579,7 +607,7 @@ Optional arguments:
 
 **Summary**
 
-Dump the contents of an object.
+*Dump the contents of an object.*
 
 **Arguments**
 
@@ -588,7 +616,7 @@ Dump the contents of an object.
 - `-l <number>`: Recursively dump objects (optional).
 - `-m <number>`: Size for recursive objects (default value: 0x28) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Dump the contents of an object.
@@ -602,6 +630,8 @@ Optional arguments:
     -m <number>       : Size for recursive objects (default value: 0x28)
 ```
 
+---
+
 <a id="command-egghunter"></a>
 ## `egghunter`
 
@@ -611,7 +641,7 @@ Optional arguments:
 
 **Summary**
 
-Creates an egghunter routine
+*Creates an egghunter routine*
 
 **Arguments**
 
@@ -626,7 +656,7 @@ Creates an egghunter routine
 - `-depsize <value>`: sets the size for the dep bypass routine (optional).
 - `-depdest <reg>`: this register points to the location of the egghunter itself. When bypassing DEP, the egghunter is already marked as executable. So when using the copy or copy_size methods, the DEP bypass in the egghunter would do a "copy 2 self". In order to be able to do so, it needs a register where it can copy the shellcode to. If you leave this empty, the code will contain a GetPC routine. (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Creates an egghunter routine
@@ -652,6 +682,8 @@ DEP Bypass options :
                      If you leave this empty, the code will contain a GetPC routine.
 ```
 
+---
+
 <a id="command-encode"></a>
 ## `encode`
 
@@ -661,7 +693,7 @@ DEP Bypass options :
 
 **Summary**
 
-Encode a series of bytes
+*Encode a series of bytes*
 
 **Arguments**
 
@@ -669,7 +701,7 @@ Encode a series of bytes
 - `-s <bytes|asm>`: Bytes to encode (e.g. \\x41\\x42, 4142) or assembly (use # to separate instructions) (arguments).
 - `-f <path to file>`: The full path to the binary file that contains the bytes to encode (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Encode a series of bytes
@@ -678,6 +710,8 @@ Arguments:
 	    -s <bytes|asm>    : Bytes to encode (e.g. \\x41\\x42, 4142) or assembly (use # to separate instructions)
 	    -f <path to file> : The full path to the binary file that contains the bytes to encode
 ```
+
+---
 
 <a id="command-filecompare"></a>
 ## `filecompare`
@@ -688,14 +722,14 @@ Arguments:
 
 **Summary**
 
-Compares 2 or more files created by mona using the same output commands Make sure to use files that are created with the same version of mona and contain the output of the same mona command.
+*Compares 2 or more files created by mona using the same output commands Make sure to use files that are created with the same version of mona and contain the output of the same mona command.*
 
 **Arguments**
 
 - `-range <number>`: find overlapping ranges for all pointers + range. When using -range, the -contains and -nostrict options will be ignored (mandatory).
 - `-ptronly`: only show matching pointers (slightly faster). Doesn't work when 'range' is used (mandatory).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Compares 2 or more files created by mona using the same output commands
@@ -714,6 +748,8 @@ Optional parameters :
     -ptronly : only show matching pointers (slightly faster). Doesn't work when 'range' is used
 ```
 
+---
+
 <a id="command-fillchunk"></a>
 ## `fillchunk`
 
@@ -723,14 +759,14 @@ Optional parameters :
 
 **Summary**
 
-Fills a heap chunk, referenced by an address expression, with A's (or another character)
+*Fills a heap chunk, referenced by an address expression, with A's (or another character)*
 
 **Arguments**
 
 - `-a <address>`: reference to heap chunk to fill (address, register, offset from register, etc) (mandatory).
 - `-s <size>`: if the referenced chunk is not found, and a size is defined with -s, memory will be filled anyway, up to the specified size (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Fills a heap chunk, referenced by an address expression, with A's (or another character)
@@ -744,6 +780,8 @@ Optional arguments:
                 memory will be filled anyway, up to the specified size
 ```
 
+---
+
 <a id="command-find"></a>
 ## `find`
 
@@ -753,7 +791,7 @@ Optional arguments:
 
 **Summary**
 
-Find a sequence of bytes in memory.
+*Find a sequence of bytes in memory.*
 
 **Arguments**
 
@@ -769,7 +807,7 @@ Find a sequence of bytes in memory.
 - `-unicode`: used in conjunction with search type asc, this will convert the search pattern to unicode first (optional).
 - `-ptronly`: Only show the pointers, skip showing info about the pointer (slightly faster) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Find a sequence of bytes in memory.
@@ -794,6 +832,8 @@ Optional arguments:
     -ptronly : Only show the pointers, skip showing info about the pointer (slightly faster)
 ```
 
+---
+
 <a id="command-findmsp"></a>
 ## `findmsp`
 
@@ -803,13 +843,13 @@ Optional arguments:
 
 **Summary**
 
-Find cyclic pattern in memory
+*Find cyclic pattern in memory*
 
 **Arguments**
 
 - `-distance <value>`: distance from ESP, applies to search on the stack. Default : search entire stack Note : you can use the same options as with pattern_create and pattern_offset in terms of defining the character set to use (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Finds begin of a cyclic pattern in memory, looks if one of the registers contains (is overwritten) with a cyclic pattern
@@ -821,6 +861,8 @@ Optional argument :
 Note : you can use the same options as with pattern_create and pattern_offset in terms of defining the character set to use
 ```
 
+---
+
 <a id="command-findwild"></a>
 ## `findwild`
 
@@ -830,7 +872,7 @@ Note : you can use the same options as with pattern_create and pattern_offset in
 
 **Summary**
 
-Find instructions in memory, accepts wildcards.
+*Find instructions in memory, accepts wildcards.*
 
 **Arguments**
 
@@ -840,7 +882,7 @@ Find instructions in memory, accepts wildcards.
 - `-distance min=nr,max=nr`: global range for numeric offsets (default: 4 to 40 decimal) (optional).
 - `-nx`: y    = specify the minimum and maximum number for this range specifically (same applies to +nx:y) imm = an immediate (number) in a range (uses the -distance values as well) immx:y = allows you to specify the range for this immediate (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Find instructions in memory, accepts wildcards.
@@ -875,6 +917,8 @@ Optional arguments:
         add esp,imm0x100:0x200#pop r32#retn
 ```
 
+---
+
 <a id="command-fwptr"></a>
 ## `fwptr`
 
@@ -884,7 +928,7 @@ Optional arguments:
 
 **Summary**
 
-Search for calls to pointers in a writeable location, will assist with finding a good target for 4byte arbitrary writes
+*Search for calls to pointers in a writeable location, will assist with finding a good target for 4byte arbitrary writes*
 
 **Arguments**
 
@@ -894,7 +938,7 @@ Search for calls to pointers in a writeable location, will assist with finding a
 - `-offset <nr>`: add <nr> bytes of offset within chunk, after flink/blink pointer (use in combination with -freelist and -chunksize <nr>) (optional).
 - `-freelist`: Search for fwptr that are preceeded by 2 readable pointers that can act as flink/blink (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Search for calls to pointers in a writeable location, 
@@ -910,6 +954,8 @@ Optional arguments:
     -freelist : Search for fwptr that are preceeded by 2 readable pointers that can act as flink/blink
 ```
 
+---
+
 <a id="command-geteat"></a>
 ## `geteat`
 
@@ -919,13 +965,13 @@ Optional arguments:
 
 **Summary**
 
-Show EAT entries from selected module(s)
+*Show EAT entries from selected module(s)*
 
 **Arguments**
 
 - `-s <keywords>`: only show EAT entries that contain one of these keywords (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show EAT entries from selected module(s)
@@ -933,6 +979,8 @@ Show EAT entries from selected module(s)
 Optional arguments:
     -s <keywords> : only show EAT entries that contain one of these keywords
 ```
+
+---
 
 <a id="command-getiat"></a>
 ## `getiat`
@@ -943,13 +991,13 @@ Optional arguments:
 
 **Summary**
 
-Show IAT entries from selected module(s)
+*Show IAT entries from selected module(s)*
 
 **Arguments**
 
 - `-s <keywords>`: only show IAT entries that contain one of these keywords (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show IAT entries from selected module(s)
@@ -957,6 +1005,8 @@ Show IAT entries from selected module(s)
 Optional arguments:
     -s <keywords> : only show IAT entries that contain one of these keywords
 ```
+
+---
 
 <a id="command-getpc"></a>
 ## `getpc`
@@ -967,13 +1017,13 @@ Optional arguments:
 
 **Summary**
 
-Find getpc routine for specific register
+*Find getpc routine for specific register*
 
 **Arguments**
 
 - `-r`: register (ex: eax) (mandatory).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Find getpc routine for specific register
@@ -981,6 +1031,8 @@ Find getpc routine for specific register
 Mandatory argument :
     -r : register (ex: eax)
 ```
+
+---
 
 <a id="command-gflags"></a>
 ## `gflags`
@@ -991,17 +1043,19 @@ Mandatory argument :
 
 **Summary**
 
-Will show the currently set GFlags, based on the PEB.NtGlobalFlag value
+*Will show the currently set GFlags, based on the PEB.NtGlobalFlag value*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Will show the currently set GFlags, based on the PEB.NtGlobalFlag value
 ```
+
+---
 
 <a id="command-header"></a>
 ## `header`
@@ -1012,14 +1066,14 @@ Will show the currently set GFlags, based on the PEB.NtGlobalFlag value
 
 **Summary**
 
-Convert contents of a binary file to code that can be run to produce the file
+*Convert contents of a binary file to code that can be run to produce the file*
 
 **Arguments**
 
 - `-f <filename>`: source filename (mandatory).
 - `-t <type>`: specify type of output. Valid choices are 'python' (default) or 'ruby' (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Convert contents of a binary file to code that can be run to produce the file
@@ -1031,6 +1085,8 @@ Optional argument:
     -t <type>     : specify type of output. Valid choices are 'python' (default) or 'ruby'
 ```
 
+---
+
 <a id="command-heap"></a>
 ## `heap`
 
@@ -1040,7 +1096,7 @@ Optional argument:
 
 **Summary**
 
-Show information about various heap chunk lists
+*Show information about various heap chunk lists*
 
 **Arguments**
 
@@ -1052,7 +1108,7 @@ Show information about various heap chunk lists
 - `-after <data>`: only show current & next chunk layout entries when an entry contains this data (Only works in combination with 'layout') (optional).
 - `-v`: show data / write verbose info to the Log window (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show information about various heap chunk lists
@@ -1084,6 +1140,8 @@ Optional arguments:
     -v : show data / write verbose info to the Log window
 ```
 
+---
+
 <a id="command-help"></a>
 ## `help`
 
@@ -1093,17 +1151,19 @@ Optional arguments:
 
 **Summary**
 
-Show help
+*Show help*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
    !mona help [command]
 ```
+
+---
 
 <a id="command-hidedebug"></a>
 ## `hidedebug`
@@ -1114,17 +1174,19 @@ Show help
 
 **Summary**
 
-Will attempt to hide the debugger from the process
+*Will attempt to hide the debugger from the process*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Will attempt to hide the debugger from the process
 ```
+
+---
 
 <a id="command-info"></a>
 ## `info`
@@ -1135,19 +1197,21 @@ Will attempt to hide the debugger from the process
 
 **Summary**
 
-Show information about a given address in the context of the loaded application
+*Show information about a given address in the context of the loaded application*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show information about a given address in the context of the loaded application
 
 Mandatory argument : -a <address> : the address to query
 ```
+
+---
 
 <a id="command-infodump"></a>
 ## `infodump`
@@ -1158,19 +1222,21 @@ Mandatory argument : -a <address> : the address to query
 
 **Summary**
 
-Dumps contents of memory to file. Contents will include all pages that don't belong to stack, heap or loaded modules. Output will be written to infodump.xml
+*Dumps contents of memory to file. Contents will include all pages that don't belong to stack, heap or loaded modules. Output will be written to infodump.xml*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Dumps contents of memory to file. Contents will include all pages that don't
 belong to stack, heap or loaded modules.
 Output will be written to infodump.xml
 ```
+
+---
 
 <a id="command-jmp"></a>
 ## `jmp`
@@ -1181,19 +1247,21 @@ Output will be written to infodump.xml
 
 **Summary**
 
-Default module criteria : non aslr, non rebase
+*Default module criteria : non aslr, non rebase*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non aslr, non rebase 
 
 Mandatory argument :  -r <reg>  where reg is a valid register
 ```
+
+---
 
 <a id="command-jop"></a>
 ## `jop`
@@ -1204,19 +1272,21 @@ Mandatory argument :  -r <reg>  where reg is a valid register
 
 **Summary**
 
-Default module criteria : non aslr,non rebase,non os Optional parameters : -depth <value> : define the maximum nr of instructions (not ending instruction) in each gadget (integer, default : 8)
+*Default module criteria : non aslr,non rebase,non os Optional parameters : -depth <value> : define the maximum nr of instructions (not ending instruction) in each gadget (integer, default : 8)*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non aslr,non rebase,non os
 Optional parameters : 
     -depth <value> : define the maximum nr of instructions (not ending instruction) in each gadget (integer, default : 8)
 ```
+
+---
 
 <a id="command-jseh"></a>
 ## `jseh`
@@ -1227,19 +1297,21 @@ Optional parameters :
 
 **Summary**
 
-Finds gadgets that can be used to bypass SafeSEH
+*Finds gadgets that can be used to bypass SafeSEH*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 (look for jmp/call dword ptr[ebp/esp+nn and ebp-nn] + add esp,8+ret) 
 Only addresses outside address range of modules will be listed unless parameter '-all' is given. 
 In that case, all addresses will be listed. TRY THIS ONE !
 ```
+
+---
 
 <a id="command-load"></a>
 ## `load`
@@ -1250,14 +1322,14 @@ In that case, all addresses will be listed. TRY THIS ONE !
 
 **Summary**
 
-Read the contents from a file and write to a memory location
+*Read the contents from a file and write to a memory location*
 
 **Arguments**
 
 - `-f`: Full path to the file to read (arguments).
 - `-a`: address (or register) to write to (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Read the contents from a file and write to a memory location
@@ -1265,6 +1337,8 @@ Arguments:
     -f     : Full path to the file to read 
     -a     : address (or register) to write to
 ```
+
+---
 
 <a id="command-moduleinfo"></a>
 ## `moduleinfo`
@@ -1275,14 +1349,14 @@ Arguments:
 
 **Summary**
 
-Show detailed information about a specific loaded module.
+*Show detailed information about a specific loaded module.*
 
 **Arguments**
 
 - `-m <name>`: image name as shown in the modules table (e.g. kernel32.dll or kernel32) (mandatory).
 - `-a <address>`: address within the module (hex, e.g. 0x77e40000) You can use a register name as well (mandatory).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show detailed information about a specific loaded module.
@@ -1294,6 +1368,8 @@ Mandatory argument (one of):
                    You can use a register name as well
 ```
 
+---
+
 <a id="command-modules"></a>
 ## `modules`
 
@@ -1303,14 +1379,14 @@ Mandatory argument (one of):
 
 **Summary**
 
-Shows information about the loaded modules. Check the global options above to filter modules as needed.
+*Shows information about the loaded modules. Check the global options above to filter modules as needed.*
 
 **Arguments**
 
 - `-peborder <list>`: select which PEB LDR_DATA list to walk (default: load) load - InLoadOrderModuleList (DLL load order) memory - InMemoryOrderModuleList init - InInitializationOrderModuleList (DllMain call order) (optional).
 - `-sort <spec>`: sort the output using a compound sort specifier. Each key is optionally followed by a suffix: Bool columns (rebase,safeseh,aslr,cfg,nx,os): '+' = has the flag (True first) '-' = does not have the flag (False first) [default] Numeric columns (base,size): '+' = low first (ascending) [default] '-' = high first (descending) No suffix uses the column default (bool: does not have the flag first; numeric: low first). Separator styles (combinable): Commas: -sort aslr-,safeseh- (comma acts as delimiter, MUST have no spaces, no suffix sets default direction for each key) Concatenated: -sort aslr-safeseh- (+/- suffix acts as delimiter; every key MUST have a suffix) Spaces: -sort "aslr safeseh" (no suffix, default direction for each key) Valid keys: base, size, rebase, safeseh, aslr, cfg, nx, os (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Shows information about the loaded modules.
@@ -1345,6 +1421,8 @@ Optional arguments :
                            -sort base+          : ascending base address (low first)
 ```
 
+---
+
 <a id="command-offset"></a>
 ## `offset`
 
@@ -1354,14 +1432,14 @@ Optional arguments :
 
 **Summary**
 
-Calculate the number of bytes between two addresses. In addition to plain addresses, you can also specify registers, modules, module!functionnames, etc.
+*Calculate the number of bytes between two addresses. In addition to plain addresses, you can also specify registers, modules, module!functionnames, etc.*
 
 **Arguments**
 
 - `-a1 <address>`: the first address/register (mandatory).
 - `-a2 <address>`: the second address/register (mandatory).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Calculate the number of bytes between two addresses. 
@@ -1372,6 +1450,8 @@ Mandatory arguments :
     -a2 <address> : the second address/register
 ```
 
+---
+
 <a id="command-pageacl"></a>
 ## `pageacl`
 
@@ -1381,13 +1461,13 @@ Mandatory arguments :
 
 **Summary**
 
-List all mapped pages and show the ACL associated with each page
+*List all mapped pages and show the ACL associated with each page*
 
 **Arguments**
 
 - `-a <address>`: only show page information around this address. (Page before, current page and page after will be displayed) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 List all mapped pages and show the ACL associated with each page
@@ -1396,6 +1476,8 @@ Optional arguments:
     -a <address> : only show page information around this address.
                    (Page before, current page and page after will be displayed)
 ```
+
+---
 
 <a id="command-pattern-create"></a>
 ## `pattern_create`
@@ -1406,7 +1488,7 @@ Optional arguments:
 
 **Summary**
 
-Create a cyclic pattern of a given size. Output will be written to pattern.txt in ascii, hex and unescape() javascript format
+*Create a cyclic pattern of a given size. Output will be written to pattern.txt in ascii, hex and unescape() javascript format*
 
 **Arguments**
 
@@ -1416,7 +1498,7 @@ Create a cyclic pattern of a given size. Output will be written to pattern.txt i
 - `-c2 <chars>`: set the second charset to this string of characters (optional).
 - `-c3 <chars>`: set the third charset to this string of characters (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Create a cyclic pattern of a given size. Output will be written to pattern.txt
@@ -1431,6 +1513,8 @@ Optional arguments:
     -c3 <chars> : set the third charset to this string of characters
 ```
 
+---
+
 <a id="command-pattern-offset"></a>
 ## `pattern_offset`
 
@@ -1440,7 +1524,7 @@ Optional arguments:
 
 **Summary**
 
-Find the location of 4 bytes in a cyclic pattern
+*Find the location of 4 bytes in a cyclic pattern*
 
 **Arguments**
 
@@ -1450,7 +1534,7 @@ Find the location of 4 bytes in a cyclic pattern
 - `-c2 <chars>`: set the second charset to this string of characters (optional).
 - `-c3 <chars>`: set the third charset to this string of characters Note : the charset must match the charset that was used to create the pattern ! (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Find the location of 4 bytes in a cyclic pattern
@@ -1466,6 +1550,8 @@ Optional arguments:
 Note : the charset must match the charset that was used to create the pattern !
 ```
 
+---
+
 <a id="command-peb"></a>
 ## `peb`
 
@@ -1475,17 +1561,19 @@ Note : the charset must match the charset that was used to create the pattern !
 
 **Summary**
 
-Show the address of the Process Environment Block (PEB)
+*Show the address of the Process Environment Block (PEB)*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show the address of the Process Environment Block (PEB)
 ```
+
+---
 
 <a id="command-proclayout"></a>
 ## `proclayout`
@@ -1496,7 +1584,7 @@ Show the address of the Process Environment Block (PEB)
 
 **Summary**
 
-Show a unified process memory layout map (PEB, TEB, modules, stacks, heaps)
+*Show a unified process memory layout map (PEB, TEB, modules, stacks, heaps)*
 
 **Arguments**
 
@@ -1505,7 +1593,7 @@ Show a unified process memory layout map (PEB, TEB, modules, stacks, heaps)
 - `-a <addr>`: (requires -tree) Highlight the row whose address range contains <addr> in bold (WinDBG) or with a >>> prefix (Immunity). Useful for locating a specific chunk, segment, or block in the tree. Example: !mona pl -t chunk -tree -a 0x12345678 (optional).
 - `-s <mode>`: Sort/layout mode. Valid values: base (default) Flat list sorted by address. elements Hierarchical: TEB->Stack, Heap->Segment->Chunk. Example: !mona pl -s elements (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show a unified process memory layout map (PEB, TEB, modules, stacks, heaps)
@@ -1554,6 +1642,8 @@ Optional arguments:
                  Example: !mona pl -s elements
 ```
 
+---
+
 <a id="command-rop"></a>
 ## `rop`
 
@@ -1563,13 +1653,13 @@ Optional arguments:
 
 **Summary**
 
-Finds gadgets that can be used in a ROP chain and perhaps do some ROP magic with them
+*Finds gadgets that can be used in a ROP chain and perhaps do some ROP magic with them*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non aslr,non rebase,non os
@@ -1590,6 +1680,8 @@ Optional parameters :
     -sort                       : sort the output in rop.txt (sort on pointer value)
 ```
 
+---
+
 <a id="command-ropfunc"></a>
 ## `ropfunc`
 
@@ -1599,18 +1691,20 @@ Optional parameters :
 
 **Summary**
 
-Default module criteria : non aslr, non rebase, non os Output will be written to ropfunc.txt
+*Default module criteria : non aslr, non rebase, non os Output will be written to ropfunc.txt*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non aslr, non rebase, non os
 Output will be written to ropfunc.txt
 ```
+
+---
 
 <a id="command-seh"></a>
 ## `seh`
@@ -1621,13 +1715,13 @@ Output will be written to ropfunc.txt
 
 **Summary**
 
-Default module criteria : non safeseh, non aslr, non rebase This function will retrieve all stackpivot pointers that will bring you back to nseh in a seh overwrite exploit
+*Default module criteria : non safeseh, non aslr, non rebase This function will retrieve all stackpivot pointers that will bring you back to nseh in a seh overwrite exploit*
 
 **Arguments**
 
 - `-all`: also search outside of loaded modules (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non safeseh, non aslr, non rebase
@@ -1638,6 +1732,8 @@ Optional argument:
     -all : also search outside of loaded modules
 ```
 
+---
+
 <a id="command-sehchain"></a>
 ## `sehchain`
 
@@ -1647,19 +1743,21 @@ Optional argument:
 
 **Summary**
 
-Displays the SEH chain for the current thread. This command will also attempt to display offsets and suggest a payload structure in case a cyclic pattern was used to overwrite the chain.
+*Displays the SEH chain for the current thread. This command will also attempt to display offsets and suggest a payload structure in case a cyclic pattern was used to overwrite the chain.*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Displays the SEH chain for the current thread.
 This command will also attempt to display offsets and suggest a payload structure
 in case a cyclic pattern was used to overwrite the chain.
 ```
+
+---
 
 <a id="command-skeleton"></a>
 ## `skeleton`
@@ -1670,7 +1768,7 @@ in case a cyclic pattern was used to overwrite the chain.
 
 **Summary**
 
-Creates a Metasploit exploit module skeleton for a specific type of exploit
+*Creates a Metasploit exploit module skeleton for a specific type of exploit*
 
 **Arguments**
 
@@ -1678,7 +1776,7 @@ Creates a Metasploit exploit module skeleton for a specific type of exploit
 - `-t fileformat`: pdf (mandatory).
 - `-s`: size of the cyclic pattern (default : 5000) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Creates a Metasploit exploit module skeleton for a specific type of exploit
@@ -1693,6 +1791,8 @@ Optional arguments:
     -s : size of the cyclic pattern (default : 5000)
 ```
 
+---
+
 <a id="command-stackpivot"></a>
 ## `stackpivot`
 
@@ -1702,13 +1802,13 @@ Optional arguments:
 
 **Summary**
 
-Finds stackpivots (move stackpointer to controlled area)
+*Finds stackpivots (move stackpointer to controlled area)*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Default module criteria : non aslr,non rebase,non os
@@ -1719,6 +1819,8 @@ Optional parameters :
     -depth <value> : define the maximum nr of instructions (not ending instruction) in each gadget (integer, default : 6)
 ```
 
+---
+
 <a id="command-stacks"></a>
 ## `stacks`
 
@@ -1728,17 +1830,19 @@ Optional parameters :
 
 **Summary**
 
-Shows all stacks for each thread in the running application
+*Shows all stacks for each thread in the running application*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Shows all stacks for each thread in the running application
 ```
+
+---
 
 <a id="command-string"></a>
 ## `string`
@@ -1749,7 +1853,7 @@ Shows all stacks for each thread in the running application
 
 **Summary**
 
-Read a string from memory or write a string to memory
+*Read a string from memory or write a string to memory*
 
 **Arguments**
 
@@ -1760,7 +1864,7 @@ Read a string from memory or write a string to memory
 - `-s <string>`: The string to write (arguments).
 - `-a <address>`: The location to read from or write to (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Read a string from memory or write a string to memory
@@ -1773,6 +1877,8 @@ Arguments:
     -a <address>      : The location to read from or write to
 ```
 
+---
+
 <a id="command-stringpos"></a>
 ## `stringpos`
 
@@ -1782,13 +1888,13 @@ Arguments:
 
 **Summary**
 
-Finds the position of the contents at the provided address in the string it is part of.
+*Finds the position of the contents at the provided address in the string it is part of.*
 
 **Arguments**
 
 - `-a <address>`: address to inspect (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Finds the position of the contents at the provided address in the string it is part of.
@@ -1817,6 +1923,8 @@ Examples:
     !mona strpos -a [esp]
 ```
 
+---
+
 <a id="command-suggest"></a>
 ## `suggest`
 
@@ -1826,14 +1934,14 @@ Examples:
 
 **Summary**
 
-Suggests an exploit buffer structure based on pointers to a cyclic pattern Note : you can use the same options as with pattern_create and pattern_offset in terms of defining the character set to use
+*Suggests an exploit buffer structure based on pointers to a cyclic pattern Note : you can use the same options as with pattern_create and pattern_offset in terms of defining the character set to use*
 
 **Arguments**
 
 - `-t <type`: arg> : skeletontype. Valid types are : tcpclient:port, udpclient:port, fileformat:extension Examples : -t tcpclient:21 (mandatory).
 - `-t fileformat`: pdf (mandatory).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Suggests an exploit buffer structure based on pointers to a cyclic pattern
@@ -1846,6 +1954,8 @@ Mandatory argument in case you are using WinDBG:
                            -t fileformat:pdf
 ```
 
+---
+
 <a id="command-sym"></a>
 ## `sym`
 
@@ -1855,7 +1965,7 @@ Mandatory argument in case you are using WinDBG:
 
 **Summary**
 
-Manage symbols: list status, fetch from server, or clean cache.
+*Manage symbols: list status, fetch from server, or clean cache.*
 
 **Arguments**
 
@@ -1873,7 +1983,7 @@ Manage symbols: list status, fetch from server, or clean cache.
 - `-force`: Download symbols via direct HTTP instead of .reload /f If .reload /f fails, falls back to direct HTTP download (optional).
 - `-p <path/folder>`: Remove .error files from this specific folder (default: scan all symbol cache directories) (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Manage symbols: list status, fetch from server, or clean cache.
@@ -1906,6 +2016,8 @@ Optional arguments (for -clean):
 NOTE: -clean will delete files automatically, without asking for confirmation.
 ```
 
+---
+
 <a id="command-teb"></a>
 ## `teb`
 
@@ -1915,17 +2027,19 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Summary**
 
-Show the address of the Thread Environment Block (TEB) for the current thread
+*Show the address of the Thread Environment Block (TEB) for the current thread*
 
 **Arguments**
 
 - No documented command-specific arguments.
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Show the address of the Thread Environment Block (TEB) for the current thread
 ```
+
+---
 
 <a id="command-tobp"></a>
 ## `tobp`
@@ -1936,14 +2050,14 @@ Show the address of the Thread Environment Block (TEB) for the current thread
 
 **Summary**
 
-Generate WinDBG syntax to set a logging breakpoint at a given location
+*Generate WinDBG syntax to set a logging breakpoint at a given location*
 
 **Arguments**
 
 - `-a <address>`: Location (address, register) for logging breakpoint (arguments).
 - `-e`: Execute breakpoint command right away (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Generate WinDBG syntax to set a logging breakpoint at a given location
@@ -1954,6 +2068,8 @@ Optional arguments:
     -e                : Execute breakpoint command right away
 ```
 
+---
+
 <a id="command-unicodealign"></a>
 ## `unicodealign`
 
@@ -1963,7 +2079,7 @@ Optional arguments:
 
 **Summary**
 
-Generates a venetian shellcode alignment stub which can be placed directly before unicode shellcode.
+*Generates a venetian shellcode alignment stub which can be placed directly before unicode shellcode.*
 
 **Arguments**
 
@@ -1973,7 +2089,7 @@ Generates a venetian shellcode alignment stub which can be placed directly befor
 - `-t <seconds>`: Time in seconds to run heuristics (defaults to 15) (arguments).
 - `-ebp <value>`: Overrule the use of the 'current' value of ebp, ebp/address will be used to calculate offset to shellcode (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Generates a venetian shellcode alignment stub which can be placed directly before unicode shellcode.
@@ -1989,6 +2105,8 @@ Arguments:
                         ebp/address will be used to calculate offset to shellcode
 ```
 
+---
+
 <a id="command-update"></a>
 ## `update`
 
@@ -1998,14 +2116,14 @@ Arguments:
 
 **Summary**
 
-Update mona to the latest version
+*Update mona to the latest version*
 
 **Arguments**
 
 - `-simul`: Check for updates and simulate updating. Will show release notes if available. (optional).
 - `-force`: Always overwrite local file(s) with downloaded copy if version/revision info is present. (optional).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Update mona to the latest version
@@ -2013,6 +2131,8 @@ Update mona to the latest version
 	     -simul    	  : Check for updates and simulate updating. Will show release notes if available.	
 	     -force    	  : Always overwrite local file(s) with downloaded copy if version/revision info is present.
 ```
+
+---
 
 <a id="command-write"></a>
 ## `write`
@@ -2023,14 +2143,14 @@ Update mona to the latest version
 
 **Summary**
 
-Write a byte sequence to a memory location.
+*Write a byte sequence to a memory location.*
 
 **Arguments**
 
 - `-a <address>`: the destination address (arguments).
 - `-s <bytes|asm>`: bytes to write (arguments).
 
-**Usage Text from `mona.py`**
+**Usage:**
 
 ```text
 Write a byte sequence to a memory location.
