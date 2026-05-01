@@ -1,5 +1,13 @@
 # Mona.py end-user manual
 
+This document explains how to run `mona`, how to get help for individual commands, how global options influence searches, and where to find the full command reference.
+
+## Table of Contents
+
+- [Running mona](#running-mona)
+- [Global options](#global-options)
+- [Available commands](#available-commands)
+
 ## Running mona
 
 You can run `mona` from both **WinDBG / WinDBGX** and **Immunity Debugger**.
