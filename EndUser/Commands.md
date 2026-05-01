@@ -1591,7 +1591,7 @@ Show the address of the Process Environment Block (PEB)
 
 - `-t <type>`: Show only the specified category or categories (comma-separated). Without -t the default view is shown: PEB, TEB, Module, Stack, Heap, Segment, VADBlock (only Chunk is hidden by default). (optional).
 - `-tree`: Show ancestor context rows above the selected categories so the full parent chain is visible (base sort only; ignored with -s elements). Parents are indented one level above their children: PEB Heap Segment Chunk Example: !mona pl -t chunk -tree (PEB -> Heap -> Segment -> Chunk) Example: !mona pl -t vablock -tree (PEB -> Heap -> VADBlock) Example: !mona pl -t segment -tree (PEB -> Heap -> Segment) (optional).
-- `-a <addr>`: (requires -tree) Highlight the row whose address range contains <addr> in bold (WinDBG) or with a >>> prefix (Immunity). Useful for locating a specific chunk, segment, or block in the tree. Example: !mona pl -t chunk -tree -a 0x12345678 (optional).
+- `-a <addr>`: Highlight the row (entity) whose address range contains <addr> in bold (WinDBG) or with a >>> prefix (Immunity). Useful for locating a specific chunk, segment, or block in the tree. This automatically activates `-tree` mode. Example: !mona pl -t chunk -a 0x12345678 (optional).
 - `-s <mode>`: Sort/layout mode. Valid values: base (default) Flat list sorted by address. elements Hierarchical: TEB->Stack, Heap->Segment->Chunk. Example: !mona pl -s elements (optional).
 
 **Usage:**
@@ -1632,10 +1632,11 @@ Optional arguments:
                  Example: !mona pl -t vablock -tree (PEB -> Heap -> VADBlock)
                  Example: !mona pl -t segment -tree (PEB -> Heap -> Segment)
 
-    -a <addr>  : (requires -tree) Highlight the row whose address range contains
+    -a <addr>  : Highlight the row (entity) whose address range contains
                  <addr> in bold (WinDBG) or with a >>> prefix (Immunity).
                  Useful for locating a specific chunk, segment, or block in the tree.
-                 Example: !mona pl -t chunk -tree -a 0x12345678
+                 Example: !mona pl -t chunk -a 0x12345678
+                 (note: this will activate -tree mode)
 
     -s <mode>  : Sort/layout mode. Valid values:
                    base     (default) Flat list sorted by address.
