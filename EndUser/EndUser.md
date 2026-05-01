@@ -1,5 +1,5 @@
 <hr><br>
-# 📘 Mona.py end-user manual
+<h1>📘 Mona.py end-user manual</h1>
 
 This document explains how to run `mona`, how to get help for individual commands, how global options influence searches, and where to find the full command reference.
 
@@ -9,9 +9,8 @@ This document explains how to run `mona`, how to get help for individual command
 - [⚙️ Global options](#global-options)
 - [🧰 Commands](Commands)
 
-<a id="running-mona"></a>
 <hr><br>
-# ▶️ Running mona
+<h1 id="running-mona">▶️ Running mona</h1>
 
 You can run `mona` from both **WinDBG / WinDBGX** and **Immunity Debugger**.
 
@@ -64,9 +63,8 @@ In Immunity, `mona.py` is run as a PyCommand. Once `mona.py` is present in the `
 
 If `C:\Python27` is not in your system `PATH`, start Immunity through a small launcher batch file that temporarily adds the Python 2.7 folder to `PATH` before launching `immunitydebugger.exe`.
 
-<a id="getting-help-for-a-command"></a>
 <hr><br>
-# ❓ Getting help for a command
+<h1 id="getting-help-for-a-command">❓ Getting help for a command</h1>
 
 To get usage information for a specific command, either:
 
@@ -74,9 +72,8 @@ To get usage information for a specific command, either:
 - run `!mona help <command>`
 
 
-<a id="global-options"></a>
 <hr><br>
-# ⚙️ Global options
+<h1 id="global-options">⚙️ Global options</h1>
 
 Most search-style commands in `mona` are affected by **global options**. In other words: when you ask `mona` to search for pointers, gadgets, modules, or related results, the output is filtered not only by the command itself, but also by any global filters you provide.
 
