@@ -78,9 +78,8 @@ This page is generated from the `MnCommand` registrations in `mona.py` and the c
 
 Compatibility is derived from the registration itself: commands inside the WinDBG-only block are marked unsupported in Immunity Debugger, and architecture support comes from each command's `archs` list.
 
-<br>
 <a id="command-qmark"></a>
-## `?`
+## 🔶 `?`
 
 **Alias:** `eval`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -111,7 +110,7 @@ Accepted syntax includes:
 ---
 
 <a id="command-allocmem"></a>
-## `allocmem`
+## 🔶 `allocmem`
 
 **Alias:** `alloc`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -149,7 +148,7 @@ Optional arguments:
 ---
 
 <a id="command-assemble"></a>
-## `assemble`
+## 🔶 `assemble`
 
 **Alias:** `asm`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -174,7 +173,7 @@ Mandatory argument : -s <instructions> : the sequence of instructions to assembl
 ---
 
 <a id="command-bp"></a>
-## `bp`
+## 🔶 `bp`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -230,7 +229,7 @@ Optional arguments :
 ---
 
 <a id="command-bpseh"></a>
-## `bpseh`
+## 🔶 `bpseh`
 
 **Alias:** `sehbp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -253,7 +252,7 @@ Sets a breakpoint on all current SEH Handler function pointers
 ---
 
 <a id="command-breakfunc"></a>
-## `breakfunc`
+## 🔶 `breakfunc`
 
 **Alias:** `bf`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -297,7 +296,7 @@ Optional arguments:
 ---
 
 <a id="command-bytearray"></a>
-## `bytearray`
+## 🔶 `bytearray`
 
 **Alias:** `ba`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -335,7 +334,7 @@ Optional arguments:
 ---
 
 <a id="command-changeacl"></a>
-## `changeacl`
+## 🔶 `changeacl`
 
 **Alias:** `ca`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -363,7 +362,7 @@ Arguments:
 ---
 
 <a id="command-cleanlog"></a>
-## `cleanlog`
+## 🔶 `cleanlog`
 
 **Alias:** `clean`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -403,7 +402,7 @@ Optional arguments:
 ---
 
 <a id="command-compare"></a>
-## `compare`
+## 🔶 `compare`
 
 **Alias:** `cmp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -444,7 +443,7 @@ Optional argument :
 ---
 
 <a id="command-config"></a>
-## `config`
+## 🔶 `config`
 
 **Alias:** `conf`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -495,7 +494,7 @@ This will affect clickable links and help output.
 ---
 
 <a id="command-copy"></a>
-## `copy`
+## 🔶 `copy`
 
 **Alias:** `cp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -525,7 +524,7 @@ Arguments:
 ---
 
 <a id="command-dump"></a>
-## `dump`
+## 🔶 `dump`
 
 **Alias:** `dmp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -560,7 +559,7 @@ Optional arguments:
 ---
 
 <a id="command-dumplog"></a>
-## `dumplog`
+## 🔶 `dumplog`
 
 **Alias:** `dl`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -601,7 +600,7 @@ Optional arguments:
 ---
 
 <a id="command-dumpobj"></a>
-## `dumpobj`
+## 🔶 `dumpobj`
 
 **Alias:** `do`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -635,7 +634,7 @@ Optional arguments:
 ---
 
 <a id="command-egghunter"></a>
-## `egghunter`
+## 🔶 `egghunter`
 
 **Alias:** `egg`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -687,7 +686,7 @@ DEP Bypass options :
 ---
 
 <a id="command-encode"></a>
-## `encode`
+## 🔶 `encode`
 
 **Alias:** `enc`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -716,7 +715,7 @@ Arguments:
 ---
 
 <a id="command-filecompare"></a>
-## `filecompare`
+## 🔶 `filecompare`
 
 **Alias:** `fc`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -753,7 +752,7 @@ Optional parameters :
 ---
 
 <a id="command-fillchunk"></a>
-## `fillchunk`
+## 🔶 `fillchunk`
 
 **Alias:** `fchunk`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -785,7 +784,7 @@ Optional arguments:
 ---
 
 <a id="command-find"></a>
-## `find`
+## 🔶 `find`
 
 **Alias:** `f`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -837,7 +836,7 @@ Optional arguments:
 ---
 
 <a id="command-findmsp"></a>
-## `findmsp`
+## 🔶 `findmsp`
 
 **Alias:** `findmsf`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -866,7 +865,7 @@ Note : you can use the same options as with pattern_create and pattern_offset in
 ---
 
 <a id="command-findwild"></a>
-## `findwild`
+## 🔶 `findwild`
 
 **Alias:** `fw`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -922,7 +921,7 @@ Optional arguments:
 ---
 
 <a id="command-fwptr"></a>
-## `fwptr`
+## 🔶 `fwptr`
 
 **Alias:** `fwp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -959,7 +958,7 @@ Optional arguments:
 ---
 
 <a id="command-geteat"></a>
-## `geteat`
+## 🔶 `geteat`
 
 **Alias:** `eat`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -985,7 +984,7 @@ Optional arguments:
 ---
 
 <a id="command-getiat"></a>
-## `getiat`
+## 🔶 `getiat`
 
 **Alias:** `iat`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1011,7 +1010,7 @@ Optional arguments:
 ---
 
 <a id="command-getpc"></a>
-## `getpc`
+## 🔶 `getpc`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1037,7 +1036,7 @@ Mandatory argument :
 ---
 
 <a id="command-gflags"></a>
-## `gflags`
+## 🔶 `gflags`
 
 **Alias:** `gf`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1060,7 +1059,7 @@ Will show the currently set GFlags, based on the PEB.NtGlobalFlag value
 ---
 
 <a id="command-header"></a>
-## `header`
+## 🔶 `header`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1090,7 +1089,7 @@ Optional argument:
 ---
 
 <a id="command-heap"></a>
-## `heap`
+## 🔶 `heap`
 
 **Alias:** `hp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1145,7 +1144,7 @@ Optional arguments:
 ---
 
 <a id="command-help"></a>
-## `help`
+## 🔶 `help`
 
 **Alias:** `h`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1168,7 +1167,7 @@ Optional arguments:
 ---
 
 <a id="command-hidedebug"></a>
-## `hidedebug`
+## 🔶 `hidedebug`
 
 **Alias:** `hd`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1191,7 +1190,7 @@ Will attempt to hide the debugger from the process
 ---
 
 <a id="command-info"></a>
-## `info`
+## 🔶 `info`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1216,7 +1215,7 @@ Mandatory argument : -a <address> : the address to query
 ---
 
 <a id="command-infodump"></a>
-## `infodump`
+## 🔶 `infodump`
 
 **Alias:** `if`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1241,7 +1240,7 @@ Output will be written to infodump.xml
 ---
 
 <a id="command-jmp"></a>
-## `jmp`
+## 🔶 `jmp`
 
 **Alias:** `j`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1266,7 +1265,7 @@ Mandatory argument :  -r <reg>  where reg is a valid register
 ---
 
 <a id="command-jop"></a>
-## `jop`
+## 🔶 `jop`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1291,7 +1290,7 @@ Optional parameters :
 ---
 
 <a id="command-jseh"></a>
-## `jseh`
+## 🔶 `jseh`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1316,7 +1315,7 @@ In that case, all addresses will be listed. TRY THIS ONE !
 ---
 
 <a id="command-load"></a>
-## `load`
+## 🔶 `load`
 
 **Alias:** `ld`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1343,7 +1342,7 @@ Arguments:
 ---
 
 <a id="command-moduleinfo"></a>
-## `moduleinfo`
+## 🔶 `moduleinfo`
 
 **Alias:** `modinfo`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1373,7 +1372,7 @@ Mandatory argument (one of):
 ---
 
 <a id="command-modules"></a>
-## `modules`
+## 🔶 `modules`
 
 **Alias:** `mod`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1426,7 +1425,7 @@ Optional arguments :
 ---
 
 <a id="command-offset"></a>
-## `offset`
+## 🔶 `offset`
 
 **Alias:** `os`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1455,7 +1454,7 @@ Mandatory arguments :
 ---
 
 <a id="command-pageacl"></a>
-## `pageacl`
+## 🔶 `pageacl`
 
 **Alias:** `pacl`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1482,7 +1481,7 @@ Optional arguments:
 ---
 
 <a id="command-pattern-create"></a>
-## `pattern_create`
+## 🔶 `pattern_create`
 
 **Alias:** `pc`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1518,7 +1517,7 @@ Optional arguments:
 ---
 
 <a id="command-pattern-offset"></a>
-## `pattern_offset`
+## 🔶 `pattern_offset`
 
 **Alias:** `po`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1555,7 +1554,7 @@ Note : the charset must match the charset that was used to create the pattern !
 ---
 
 <a id="command-peb"></a>
-## `peb`
+## 🔶 `peb`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1578,7 +1577,7 @@ Show the address of the Process Environment Block (PEB)
 ---
 
 <a id="command-proclayout"></a>
-## `proclayout`
+## 🔶 `proclayout`
 
 **Alias:** `pl`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1647,7 +1646,7 @@ Optional arguments:
 ---
 
 <a id="command-rop"></a>
-## `rop`
+## 🔶 `rop`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1685,7 +1684,7 @@ Optional parameters :
 ---
 
 <a id="command-ropfunc"></a>
-## `ropfunc`
+## 🔶 `ropfunc`
 
 **Alias:** `rf`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1709,7 +1708,7 @@ Output will be written to ropfunc.txt
 ---
 
 <a id="command-seh"></a>
-## `seh`
+## 🔶 `seh`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1737,7 +1736,7 @@ Optional argument:
 ---
 
 <a id="command-sehchain"></a>
-## `sehchain`
+## 🔶 `sehchain`
 
 **Alias:** `exchain`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1762,7 +1761,7 @@ in case a cyclic pattern was used to overwrite the chain.
 ---
 
 <a id="command-skeleton"></a>
-## `skeleton`
+## 🔶 `skeleton`
 
 **Alias:** `skel`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1796,7 +1795,7 @@ Optional arguments:
 ---
 
 <a id="command-stackpivot"></a>
-## `stackpivot`
+## 🔶 `stackpivot`
 
 **Alias:** `sp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1824,7 +1823,7 @@ Optional parameters :
 ---
 
 <a id="command-stacks"></a>
-## `stacks`
+## 🔶 `stacks`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1847,7 +1846,7 @@ Shows all stacks for each thread in the running application
 ---
 
 <a id="command-string"></a>
-## `string`
+## 🔶 `string`
 
 **Alias:** `str`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1882,7 +1881,7 @@ Arguments:
 ---
 
 <a id="command-stringpos"></a>
-## `stringpos`
+## 🔶 `stringpos`
 
 **Alias:** `strpos`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1928,7 +1927,7 @@ Examples:
 ---
 
 <a id="command-suggest"></a>
-## `suggest`
+## 🔶 `suggest`
 
 **Alias:** `sg`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -1959,7 +1958,7 @@ Mandatory argument in case you are using WinDBG:
 ---
 
 <a id="command-sym"></a>
-## `sym`
+## 🔶 `sym`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -2021,7 +2020,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 ---
 
 <a id="command-teb"></a>
-## `teb`
+## 🔶 `teb`
 
 **Alias:** None  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -2044,7 +2043,7 @@ Show the address of the Thread Environment Block (TEB) for the current thread
 ---
 
 <a id="command-tobp"></a>
-## `tobp`
+## 🔶 `tobp`
 
 **Alias:** `2bp`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
@@ -2073,7 +2072,7 @@ Optional arguments:
 ---
 
 <a id="command-unicodealign"></a>
-## `unicodealign`
+## 🔶 `unicodealign`
 
 **Alias:** `ua`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -2110,7 +2109,7 @@ Arguments:
 ---
 
 <a id="command-update"></a>
-## `update`
+## 🔶 `update`
 
 **Alias:** `up`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
@@ -2137,7 +2136,7 @@ Update mona to the latest version
 ---
 
 <a id="command-write"></a>
-## `write`
+## 🔶 `write`
 
 **Alias:** `w`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | ✅ Immunity Debugger  
