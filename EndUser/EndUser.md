@@ -77,10 +77,14 @@ To get usage information for a specific command, either:
 
 Most search-style commands in `mona` are affected by **global options**. In other words: when you ask `mona` to search for pointers, gadgets, modules, or related results, the output is filtered not only by the command itself, but also by any global filters you provide.
 
-Many commands already have **default filters** built in: by default, `mona` will only search in non-rebased, non-aslr modules.  When looking for p/p/r gadgets in relation with an exception handling overwrite, `mona seh` will *also* exclude safseh-protected modules.
-Within the remaining modules in scope, mona will search in executable pages.  That said, if the process is not protected by DEP, you may be able to use pointers from “readable” memory as well. You’d have to use `-x R,X` to include those in the searches.
+Many commands already have **default filters** built in: by default, `mona` will only search in non-rebased, non-aslr modules.  
+Additinoally, when looking for p/p/r gadgets in relation with an exception handling overwrite, `mona seh` will *also* exclude safseh-protected modules.
 
-There are 3 commands that don’t follow this default: `findwild`, `getiat` and `geteat` will search in all modules.
+Within the memory ranges linked to the modules that are remaining (after applying the default filter explained above), `mona` will search in executable pages only.  
+That said, if the process is not protected by DEP, you may be able to use pointers from “readable” memory as well. You’d have to use `-x R,X` to include those in the searches.    The fact that mona does not search in read-only pages, is per design, and not a mistake. After all, the goal is to present actionable output, not theoretical output based on assumptions or fabricated cases.
+
+
+There are 3 commands that don’t follow the default module filter. Commands `findwild`, `getiat` and `geteat` will search across all modules, regardless of their behaviour and active mitigations.
 
 Global options let you override or refine those defaults.
 
