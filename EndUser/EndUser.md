@@ -8,7 +8,7 @@ This document explains how to run `mona`, how to get help for individual command
 - [Global options](#global-options)
 - [Available commands](#available-commands)
 
-## Running mona
+# Running mona
 
 You can run `mona` from both **WinDBG / WinDBGX** and **Immunity Debugger**.
 
@@ -61,7 +61,8 @@ In Immunity, `mona.py` is run as a PyCommand. Once `mona.py` is present in the `
 
 If `C:\Python27` is not in your system `PATH`, start Immunity through a small launcher batch file that temporarily adds the Python 2.7 folder to `PATH` before launching `immunitydebugger.exe`.
 
-### Getting help for a command
+
+# Getting help for a command
 
 To get usage information for a specific command, either:
 
@@ -69,7 +70,8 @@ To get usage information for a specific command, either:
 - run `!mona help <command>`
 
 
-## Global options
+
+# Global options
 
 Most search-style commands in `mona` are affected by **global options**. In other words: when you ask `mona` to search for pointers, gadgets, modules, or related results, the output is filtered not only by the command itself, but also by any global filters you provide.
 
@@ -77,7 +79,7 @@ Many commands already have **default filters** built in. Global options let you 
 
 There are **two main types** of global options:
 
-### 1. Module filters
+## 1. Module filters
 
 These options control **which modules or memory regions are searched**.
 
@@ -98,7 +100,7 @@ Examples:
 
 Use module filters when you want to constrain the search to likely useful modules, or when you want to override the default module-selection behavior of a command.
 
-### 2. Pointer and result filters
+## 2. Pointer and result filters
 
 These options control **what kind of pointers or results are returned** after the search is performed.
 
@@ -120,7 +122,8 @@ Examples:
 
 These filters are especially useful during exploit development, where the “right” pointer is often not just a valid pointer, but one that also avoids bad characters, lands in executable memory, or matches a printable/alphanumeric constraint.
 
-### Why this matters
+
+## Why this matters
 
 When a command says it searches for pointers or gadgets, the actual result set is shaped by:
 
@@ -135,7 +138,7 @@ For more background on default filters and global-option behavior, see:
 - [Mona v3 release notes - Global options / default filters](https://www.corelan.be/index.php/2026/05/01/mona-v3-released/#Global_options_default_filters)
 - [mona.py - the manual](https://www.corelan.be/index.php/2011/07/14/mona-py-the-manual/)
 
-## Available commands
+# Available commands
 
 The full command reference is documented in the companion [Commands](wiki/Commands) page.
 
