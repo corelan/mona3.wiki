@@ -77,7 +77,12 @@ To get usage information for a specific command, either:
 
 Most search-style commands in `mona` are affected by **global options**. In other words: when you ask `mona` to search for pointers, gadgets, modules, or related results, the output is filtered not only by the command itself, but also by any global filters you provide.
 
-Many commands already have **default filters** built in. Global options let you override or refine those defaults.
+Many commands already have **default filters** built in: by default, `mona` will only search in non-rebased, non-aslr modules.  When looking for p/p/r gadgets in relation with an exception handling overwrite, `mona seh` will *also* exclude safseh-protected modules.
+Within the remaining modules in scope, mona will search in executable pages.  That said, if the process is not protected by DEP, you may be able to use pointers from “readable” memory as well. You’d have to use `-x R,X` to include those in the searches.
+
+There are 3 commands that don’t follow this default: `findwild`, `getiat` and `geteat` will search in all modules.
+
+Global options let you override or refine those defaults.
 
 There are **two main types** of global options:
 
