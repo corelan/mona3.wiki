@@ -6,70 +6,71 @@ Reference for all mona commands, including debugger compatibility, architecture 
 
 To get help for a specific command, either run that command with `-h` or use `!mona help <command>`.
 
-## Table of Contents
+## Commands Overview
 
-- [Overview](#overview)
-- [?](#command-qmark)
-- [allocmem](#command-allocmem)
-- [assemble](#command-assemble)
-- [bp](#command-bp)
-- [bpseh](#command-bpseh)
-- [breakfunc](#command-breakfunc)
-- [bytearray](#command-bytearray)
-- [changeacl](#command-changeacl)
-- [cleanlog](#command-cleanlog)
-- [compare](#command-compare)
-- [config](#command-config)
-- [copy](#command-copy)
-- [dump](#command-dump)
-- [dumplog](#command-dumplog)
-- [dumpobj](#command-dumpobj)
-- [egghunter](#command-egghunter)
-- [encode](#command-encode)
-- [filecompare](#command-filecompare)
-- [fillchunk](#command-fillchunk)
-- [find](#command-find)
-- [findmsp](#command-findmsp)
-- [findwild](#command-findwild)
-- [fwptr](#command-fwptr)
-- [geteat](#command-geteat)
-- [getiat](#command-getiat)
-- [getpc](#command-getpc)
-- [gflags](#command-gflags)
-- [header](#command-header)
-- [heap](#command-heap)
-- [help](#command-help)
-- [hidedebug](#command-hidedebug)
-- [info](#command-info)
-- [infodump](#command-infodump)
-- [jmp](#command-jmp)
-- [jop](#command-jop)
-- [jseh](#command-jseh)
-- [load](#command-load)
-- [moduleinfo](#command-moduleinfo)
-- [modules](#command-modules)
-- [offset](#command-offset)
-- [pageacl](#command-pageacl)
-- [pattern_create](#command-pattern-create)
-- [pattern_offset](#command-pattern-offset)
-- [peb](#command-peb)
-- [proclayout](#command-proclayout)
-- [rop](#command-rop)
-- [ropfunc](#command-ropfunc)
-- [seh](#command-seh)
-- [sehchain](#command-sehchain)
-- [skeleton](#command-skeleton)
-- [stackpivot](#command-stackpivot)
-- [stacks](#command-stacks)
-- [string](#command-string)
-- [stringpos](#command-stringpos)
-- [suggest](#command-suggest)
-- [sym](#command-sym)
-- [teb](#command-teb)
-- [tobp](#command-tobp)
-- [unicodealign](#command-unicodealign)
-- [update](#command-update)
-- [write](#command-write)
+| Command | WinDBG | Immunity | x86 | x64 |
+| --- | --- | --- | --- | --- |
+| [?](#command-qmark) | ✅ | ✅ | ✅ | ✅ |
+| [allocmem](#command-allocmem) | ✅ | 🚫 | ✅ | ✅ |
+| [assemble](#command-assemble) | ✅ | ✅ | ✅ | ✅ |
+| [bp](#command-bp) | ✅ | ✅ | ✅ | ✅ |
+| [bpseh](#command-bpseh) | ✅ | ✅ | ✅ | 🚫 |
+| [breakfunc](#command-breakfunc) | ✅ | ✅ | ✅ | ✅ |
+| [bytearray](#command-bytearray) | ✅ | ✅ | ✅ | ✅ |
+| [changeacl](#command-changeacl) | ✅ | 🚫 | ✅ | ✅ |
+| [cleanlog](#command-cleanlog) | ✅ | ✅ | ✅ | ✅ |
+| [compare](#command-compare) | ✅ | ✅ | ✅ | ✅ |
+| [config](#command-config) | ✅ | ✅ | ✅ | ✅ |
+| [copy](#command-copy) | ✅ | ✅ | ✅ | ✅ |
+| [dump](#command-dump) | ✅ | ✅ | ✅ | ✅ |
+| [dumplog](#command-dumplog) | ✅ | 🚫 | ✅ | ✅ |
+| [dumpobj](#command-dumpobj) | ✅ | 🚫 | ✅ | ✅ |
+| [egghunter](#command-egghunter) | ✅ | ✅ | ✅ | 🚫 |
+| [encode](#command-encode) | ✅ | ✅ | ✅ | 🚫 |
+| [filecompare](#command-filecompare) | ✅ | ✅ | ✅ | ✅ |
+| [fillchunk](#command-fillchunk) | ✅ | ✅ | ✅ | ✅ |
+| [find](#command-find) | ✅ | ✅ | ✅ | ✅ |
+| [findmsp](#command-findmsp) | ✅ | ✅ | ✅ | ✅ |
+| [findwild](#command-findwild) | ✅ | ✅ | ✅ | ✅ |
+| [fwptr](#command-fwptr) | ✅ | ✅ | ✅ | 🚫 |
+| [geteat](#command-geteat) | ✅ | ✅ | ✅ | ✅ |
+| [getiat](#command-getiat) | ✅ | ✅ | ✅ | ✅ |
+| [getpc](#command-getpc) | ✅ | ✅ | ✅ | ✅ |
+| [gflags](#command-gflags) | ✅ | ✅ | ✅ | ✅ |
+| [header](#command-header) | ✅ | ✅ | ✅ | ✅ |
+| [heap](#command-heap) | ✅ | ✅ | ✅ | ✅ |
+| [help](#command-help) | ✅ | ✅ | ✅ | ✅ |
+| [hidedebug](#command-hidedebug) | ✅ | ✅ | ✅ | ✅ |
+| [info](#command-info) | ✅ | ✅ | ✅ | ✅ |
+| [infodump](#command-infodump) | ✅ | ✅ | ✅ | ✅ |
+| [jmp](#command-jmp) | ✅ | ✅ | ✅ | ✅ |
+| [jop](#command-jop) | ✅ | ✅ | ✅ | ✅ |
+| [jseh](#command-jseh) | ✅ | ✅ | ✅ | 🚫 |
+| [load](#command-load) | ✅ | ✅ | ✅ | ✅ |
+| [moduleinfo](#command-moduleinfo) | ✅ | ✅ | ✅ | ✅ |
+| [modules](#command-modules) | ✅ | ✅ | ✅ | ✅ |
+| [offset](#command-offset) | ✅ | ✅ | ✅ | ✅ |
+| [pageacl](#command-pageacl) | ✅ | ✅ | ✅ | ✅ |
+| [pattern_create](#command-pattern-create) | ✅ | ✅ | ✅ | ✅ |
+| [pattern_offset](#command-pattern-offset) | ✅ | ✅ | ✅ | ✅ |
+| [peb](#command-peb) | ✅ | ✅ | ✅ | ✅ |
+| [proclayout](#command-proclayout) | ✅ | ✅ | ✅ | ✅ |
+| [rop](#command-rop) | ✅ | ✅ | ✅ | ✅ |
+| [ropfunc](#command-ropfunc) | ✅ | ✅ | ✅ | ✅ |
+| [seh](#command-seh) | ✅ | ✅ | ✅ | 🚫 |
+| [sehchain](#command-sehchain) | ✅ | ✅ | ✅ | 🚫 |
+| [skeleton](#command-skeleton) | ✅ | ✅ | ✅ | ✅ |
+| [stackpivot](#command-stackpivot) | ✅ | ✅ | ✅ | ✅ |
+| [stacks](#command-stacks) | ✅ | ✅ | ✅ | ✅ |
+| [string](#command-string) | ✅ | ✅ | ✅ | ✅ |
+| [stringpos](#command-stringpos) | ✅ | ✅ | ✅ | ✅ |
+| [suggest](#command-suggest) | ✅ | ✅ | ✅ | ✅ |
+| [sym](#command-sym) | ✅ | 🚫 | ✅ | ✅ |
+| [teb](#command-teb) | ✅ | ✅ | ✅ | ✅ |
+| [tobp](#command-tobp) | ✅ | 🚫 | ✅ | ✅ |
+| [unicodealign](#command-unicodealign) | ✅ | ✅ | ✅ | 🚫 |
+| [update](#command-update) | ✅ | ✅ | ✅ | ✅ |
+| [write](#command-write) | ✅ | ✅ | ✅ | ✅ |
 
 ## Overview
 
