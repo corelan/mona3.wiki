@@ -1,14 +1,17 @@
-# Mona.py end-user manual
+<hr><br>
+# 📘 Mona.py end-user manual
 
 This document explains how to run `mona`, how to get help for individual commands, how global options influence searches, and where to find the full command reference.
 
 ## Table of Contents
 
-- [Running mona](#running-mona)
-- [Global options](#global-options)
-- [Available commands](#available-commands)
+- [▶️ Running mona](#running-mona)
+- [⚙️ Global options](#global-options)
+- [🧰 Commands](Commands)
 
-# Running mona
+<a id="running-mona"></a>
+<hr><br>
+# ▶️ Running mona
 
 You can run `mona` from both **WinDBG / WinDBGX** and **Immunity Debugger**.
 
@@ -61,8 +64,9 @@ In Immunity, `mona.py` is run as a PyCommand. Once `mona.py` is present in the `
 
 If `C:\Python27` is not in your system `PATH`, start Immunity through a small launcher batch file that temporarily adds the Python 2.7 folder to `PATH` before launching `immunitydebugger.exe`.
 
-<br>
-# Getting help for a command
+<a id="getting-help-for-a-command"></a>
+<hr><br>
+# ❓ Getting help for a command
 
 To get usage information for a specific command, either:
 
@@ -70,8 +74,9 @@ To get usage information for a specific command, either:
 - run `!mona help <command>`
 
 
-<br>
-# Global options
+<a id="global-options"></a>
+<hr><br>
+# ⚙️ Global options
 
 Most search-style commands in `mona` are affected by **global options**. In other words: when you ask `mona` to search for pointers, gadgets, modules, or related results, the output is filtered not only by the command itself, but also by any global filters you provide.
 
@@ -136,9 +141,3 @@ So if a command appears to “miss” a result, the explanation is often that a 
 For more background on default filters and global-option behavior, see:
 
 - [Mona v3 release notes - Global options / default filters](https://www.corelan.be/index.php/2026/05/01/mona-v3-released/#Global_options_default_filters)
-
-# Available commands
-
-The full command reference is documented in the companion [Commands](Commands) page.
-
-That page lists every available command, including aliases, debugger compatibility, architecture support, usage summaries, and arguments. Use it as the primary reference when you want to look up what a command does or which debugger/architecture combinations it supports.
