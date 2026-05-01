@@ -78,6 +78,7 @@ This page is generated from the `MnCommand` registrations in `mona.py` and the c
 
 Compatibility is derived from the registration itself: commands inside the WinDBG-only block are marked unsupported in Immunity Debugger, and architecture support comes from each command's `archs` list.
 
+<br>
 <a id="command-qmark"></a>
 ## `?`
 
