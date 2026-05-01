@@ -8,6 +8,8 @@ Raw debugger/session interface.
 Memory read/write, debugger output, conversions, formatting,
 parsing helpers, command execution, logging, etc.
 
+Ideally this should be the only class that uses libraries such as pykd
+
                uses / inspects
 
 +------------------------------+
