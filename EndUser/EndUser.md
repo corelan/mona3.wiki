@@ -137,6 +137,6 @@ For more background on default filters and global-option behavior, see:
 
 ## Available commands
 
-The full command reference is documented in the companion [Commands](Commands) page.
+The full command reference is documented in the companion [Commands](wiki/Commands) page.
 
 That page lists every available command, including aliases, debugger compatibility, architecture support, usage summaries, and arguments. Use it as the primary reference when you want to look up what a command does or which debugger/architecture combinations it supports.
