@@ -6,8 +6,10 @@ This page explains
 
 ## 1. Internal Class Structure
 
-You can find a diagram explaing the desired Class layout [here](ClassLayout.md) 
+You can find a diagram explaing the desired Class layout [here](ClassLayout.md).
+
 Note: this is a work in progress. The current version of mona is note entirely structured like that yet.
+
 
 
 ## 2. Naming conventions
