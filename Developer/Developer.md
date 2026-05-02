@@ -4,6 +4,12 @@ This page explains
 2. Naming conventions
 3. Helper functions 
 
+## 1. Internal Class Structure
+
+You can find a diagram explaing the desired Class layout [here](ClassLayout.md) 
+Note: this is a work in progress. The current version of mona is note entirely structured like that yet.
+
+
 ## 2. Naming conventions
 
 mona3 uses a small set of naming conventions to make it easier to recognize the role and scope of an identifier at a glance.
