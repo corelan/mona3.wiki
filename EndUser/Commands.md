@@ -760,11 +760,18 @@ Optional parameters :
 
 **Summary**
 
-*Fills a heap chunk, referenced by an address expression, with A's (or another character)*
+*Fills a heap chunk, referenced by an address expression, with `A` bytes by default, or another byte you provide.*
+
+The command first tries to resolve the target through Mona's cached heap/chunk map. If that succeeds, it fills the owning heap chunk even when the supplied address points somewhere inside the chunk. If that lookup fails, it falls back to `!heap -x`.
+
+By default, if the beginning of the user chunk looks like a pointer into a loaded module, those first pointer-sized bytes are preserved to avoid clobbering a likely vftable pointer. Use `-force` to overwrite them anyway.
 
 **Arguments**
 
 - `-a <address>`: reference to heap chunk to fill (address, register, offset from register, etc) (mandatory).
+- `-b <byte>`: fill byte to write. Accepts a character or a byte string such as `\x41` (optional).
+- `-force`: overwrite the entire chunk even when the first pointer-sized bytes appear to be a module/vftable pointer (optional).
+- `-strict`: start writing at the provided address instead of the beginning of the chunk (optional).
 - `-s <size>`: if the referenced chunk is not found, and a size is defined with -s, memory will be filled anyway, up to the specified size (optional).
 
 **Usage:**
@@ -774,11 +781,19 @@ Fills a heap chunk, referenced by an address expression, with A's (or another ch
 
 Mandatory arguments :
     -a <address> : reference to heap chunk to fill (address, register, offset from register, etc)
+                   If the chunk at the address begins with what may be a vftable pointer,
+                   that pointer will not be overwritten by default.
+                   Even if the address is not the start of a chunk, the command will
+                   normally write from the start of the owning chunk unless you specify -strict.
 
 Optional arguments:
     -b <character or byte to use to fill up chunk>
-    -s <size> : if the referenced chunk is not found, and a size is defined with -s,
-                memory will be filled anyway, up to the specified size
+    -force       : force overwrite of the full chunk, including an initial
+                   pointer-sized value that looks like a module/vftable pointer
+    -strict      : only write starting at the provided address forward instead of
+                   starting from the beginning of the owning chunk
+    -s <size>    : if the referenced chunk is not found, and a size is defined with -s,
+                   memory will be filled anyway, up to the specified size
 ```
 
 ---
