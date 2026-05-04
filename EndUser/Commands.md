@@ -2050,6 +2050,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 **Arguments**
 
 - `-ai <engine>`: AI engine to use. If omitted, mona uses the first available installed engine. Supported values: `openai`, `anthropic`. (optional).
+- `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
 - `-a <address>`: Optional code address/register/module!symbol/expression to analyse. Primarily useful with `-q 2` when `EIP`/`RIP` is already corrupted. (optional).
 - `-f <file>`: Required for `-q 9`. Template file whose placeholders become named request variables. (conditional).
@@ -2061,10 +2062,6 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 ```text
 Ask an AI engine to analyze the current WinDBG debugger context.
 
-This command is only available:
-    - under WinDBG
-    - when at least one supported AI Python SDK is installed
-
 Supported engines:
     - openai
     - anthropic
@@ -2074,9 +2071,9 @@ Configuration:
 
     1. Store settings in mona.ini:
     !mona config -set openai.key <your OpenAI API key>
-    !mona config -set openai.model gpt-5.2
+    !mona config -set openai.model gpt-5.5
     !mona config -set anthropic.key <your Anthropic API key>
-    !mona config -set anthropic.model claude-opus-4-6
+    !mona config -set anthropic.model claude-opus-4-1-20250805
 
     2. Or use environment variables instead:
     - OPENAI_API_KEY
@@ -2087,8 +2084,15 @@ Configuration:
 Precedence:
     If both are present, mona.ini values take precedence over environment variables
 
+For a single request, -model overrides both config and environment values
+
+Default models:
+    - OpenAI   : gpt-5.5
+    - Anthropic: claude-opus-4-1-20250805
+
 Arguments:
     -ai <engine> : AI engine to use. If omitted, mona uses the first available engine
+    -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the crash context
                    2 = analyse the current function
@@ -2104,6 +2108,7 @@ Examples:
     !mona tellme -ai anthropic -q 2
     !mona tellme -ai openai -q 2 -a kernel32!CreateFileW
     !mona tellme -ai openai -q 2 -a ntdll!RtlAllocateHeap
+    !mona tellme -ai openai -model gpt-5.4-mini -q 1
     !mona tellme -ai openai -q 9 -f request.txt
     !mona tellme -ai openai -q 1 -dryrun
     !mona tellme -ai openai -q 1 -test
@@ -2117,7 +2122,7 @@ Template placeholders for -q 9:
     [modules]  = all loaded modules with mitigation properties
     [pattern]  = cyclic pattern of 20280 bytes
 
-For -q 9, placeholders are not pasted inline anymore.
+For -q 9, placeholders are not pasted inline.
 They are converted into named variables such as {{regs}} and {{stack}},
 and the final request sent to the AI contains:
     - the template text with those variable references
