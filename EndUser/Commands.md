@@ -2039,7 +2039,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 <a id="command-tellme"></a>
 ## 🔶 `tellme`
 
-**Alias:** None  
+**Alias:** `ai`  
 **Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
 **Architectures:** ✅ x86 | ✅ x64
 
@@ -2049,12 +2049,13 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-ai <engine>`: AI engine to use. If omitted, mona uses the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona uses the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
 - `-a <address>`: Optional code address/register/module!symbol/expression to analyse. Primarily useful with `-q 2` when `EIP`/`RIP` is already corrupted. (optional).
-- `-l <files>`: Optional comma-separated heapdynamics files, for example `-l "file1,file2"`. If omitted, mona will look for `c:\alloc.txt`. Full file contents are added under `heapdynamics`, and focused matches are added under `heapdynamics_mini`. (optional).
+- `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
+- `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. Template file whose `[variable]` placeholders resolve against the debugger context variables listed below. (conditional).
 - `-dryrun`: Build the request file, but do not call the API or print the full request on screen. (optional).
 - `-test`: Override the configured model with a lower-cost test model. (optional).
@@ -2103,7 +2104,7 @@ Common models:
     - Anthropic: claude-opus-4-1-20250805, claude-opus-4-20250514, claude-sonnet-4-20250514, claude-3-5-haiku-20241022
 
 Arguments:
-    -ai <engine> : AI engine to use. If omitted, mona uses the first available engine,
+    -e <engine>  : AI engine to use. If omitted, mona uses the first available engine,
                    or manual request generation when no supported SDK is installed
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
@@ -2113,24 +2114,28 @@ Arguments:
                    9 = load a request template from -f <file>
     -a <address> : Optional code address/register/module!symbol/expression to analyse.
                    Primarily useful with -q 2 when EIP/RIP is already corrupted
-    -l <files>   : Optional comma-separated heapdynamics files, for example -l "file1,file2"
-                   If omitted, tellme will look for c:\\alloc.txt
-                   Full file contents are added under [heapdynamics], and focused matches
+    -l <files>   : Optional comma-separated context files, for example -l "file1,file2"
+                   Any file containing alloc()/free() lines is treated as a heapdynamics log
+                   Other files are added as supporting context under [additional_context_files]
+                   If no heapdynamics log is supplied, tellme will still look for c:\\alloc.txt
+                   Heapdynamics contents are added under [heapdynamics], and focused matches
                    for addresses referenced by the current instruction are added under [heapdynamics_mini]
+    -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
     -f <file>    : Required for -q 9. Template file whose [variable] placeholders resolve against the debugger context variables below
     -dryrun      : Build the request file, but do not call the API or print the full request on screen
     -test        : Override the configured model with a lower-cost test model
 
 Examples:
-    !mona tellme -ai openai -q 1
-    !mona tellme -ai anthropic -q 2
-    !mona tellme -ai openai -q 2 -a kernel32!CreateFileW
-    !mona tellme -ai openai -q 2 -a eip
-    !mona tellme -ai openai -model gpt-5.4-mini -q 1
-    !mona tellme -ai openai -q 1 -timeout 120
-    !mona tellme -ai openai -q 9 -f request.txt
-    !mona tellme -ai openai -q 1 -dryrun
-    !mona tellme -ai openai -q 1 -test
+    !mona tellme -e openai -q 1
+    !mona tellme -e anthropic -q 2
+    !mona tellme -e openai -q 2 -a kernel32!CreateFileW
+    !mona tellme -e openai -q 2 -a eip
+    !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py
+    !mona tellme -e openai -model gpt-5.4-mini -q 1
+    !mona tellme -e openai -q 1 -timeout 120
+    !mona tellme -e openai -q 9 -f request.txt
+    !mona tellme -e openai -q 1 -dryrun
+    !mona tellme -e openai -q 1 -test
 
 Debugger context variables:
     [debugger]                    = debugger backend name
@@ -2152,6 +2157,8 @@ Debugger context variables:
     [instruction_heap_references] = heap/chunk/pointer context for registers referenced by the current instruction
     [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
     [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
+    [additional_context_files]    = user-supplied supporting files from -l that do not contain alloc()/free() lines
+    [poc_file]                    = optional PoC/trigger file contents from -p
     [analysis_target]             = resolved target address/source for -q 2
     [current_function]            = current function symbol/disassembly context for -q 2
     Error variables may also appear when collection fails, for example [registers_error], [instruction_heap_references_error], or [heapdynamics_error]
@@ -2174,8 +2181,9 @@ Question notes:
     -q 1 collects crash context, cyclic-pattern hints, and extra context for registers referenced by the current instruction.
          This includes instruction windows around the current PC, pointer dumps and nearby memory for referenced registers,
          and heap chunk/VAD metadata when those registers point into known heap-managed regions.
-         If heapdynamics files are provided with -l, or c:\\alloc.txt exists, the entire file contents are added under [heapdynamics].
+         If heapdynamics files are supplied via -l, or c:\\alloc.txt exists, the entire heapdynamics file contents are added under [heapdynamics].
          Focused matches for addresses referenced by the current instruction are added under [heapdynamics_mini].
+         Any -l files that are not heapdynamics logs are added under [additional_context_files], and -p adds a dedicated [poc_file] entry.
          Matching heapdynamics entries include saved return pointers from alloc/free lines,
          nearest symbol information, backward and forward disassembly, and !heap -p -a / !ext.heap -p -a output for matching addresses.
     -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address.
