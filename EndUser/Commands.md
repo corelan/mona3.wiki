@@ -2071,9 +2071,9 @@ Configuration:
 
     1. Store settings in mona.ini:
     !mona config -set openai.key <your OpenAI API key>
-    !mona config -set openai.model gpt-5.5
+    !mona config -set openai.model gpt-5.4
     !mona config -set anthropic.key <your Anthropic API key>
-    !mona config -set anthropic.model claude-opus-4-1-20250805
+    !mona config -set anthropic.model claude-opus-4-20250514
 
     2. Or use environment variables instead:
     - OPENAI_API_KEY
@@ -2087,8 +2087,12 @@ Precedence:
 For a single request, -model overrides both config and environment values
 
 Default models:
-    - OpenAI   : gpt-5.5
-    - Anthropic: claude-opus-4-1-20250805
+    - OpenAI   : gpt-5.4
+    - Anthropic: claude-opus-4-20250514
+
+Common models:
+    - OpenAI   : gpt-5.5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano
+    - Anthropic: claude-opus-4-1-20250805, claude-opus-4-20250514, claude-sonnet-4-20250514, claude-3-5-haiku-20241022
 
 Arguments:
     -ai <engine> : AI engine to use. If omitted, mona uses the first available engine
