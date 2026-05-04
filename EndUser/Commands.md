@@ -2159,6 +2159,7 @@ Debugger context variables:
     [instruction_heap_references] = heap/chunk/pointer context for registers referenced by the current instruction
     [adjacent_chunks]             = previous/current/next chunk metadata and chunk dps dumps for heap-backed references
     [heap_analysis_target]        = optional extra heap-focused target address from -a when using -q 1
+    [manual_heap_fallback]        = q1 -a fallback data: heap command output plus a 100-byte-before/after memory window
     [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
     [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
     [additional_context_files]    = user-supplied supporting files from -l that do not contain alloc()/free() lines
@@ -2187,6 +2188,8 @@ Question notes:
          and heap chunk/VAD metadata when those registers point into known heap-managed regions.
          If -a is supplied with -q 1, that address is also treated as an extra heap target and included
          in the heap-reference investigation even if it is not directly referenced by the faulting instruction.
+         If heap walking or getAllSorted() cannot resolve that q1 -a address, tellme still collects fallback data:
+         !heap -p -a, !heap -x (or !ext.heap -p -a / !ext.heap -x under WinDBGX), plus a memory dump spanning 100 bytes before and 100 bytes after the address.
          When a referenced address resolves into a heap chunk, tellme also adds adjacent_chunks data for the
          previous/current/next chunk where available, including metadata and dps dumps of the chunk entries.
          For large chunks, the dps dump is capped at 0x200 bytes (0x200/PTR_SIZE lines).
@@ -2194,7 +2197,7 @@ Question notes:
          Focused matches for addresses referenced by the current instruction are added under [heapdynamics_mini].
          Any -l files that are not heapdynamics logs are added under [additional_context_files], and -p adds a dedicated [poc_file] entry.
          Matching heapdynamics entries include saved return pointers from alloc/free lines,
-         nearest symbol information, backward and forward disassembly, and !heap -p -a / !ext.heap -p -a output for matching addresses.
+         nearest symbol information, backward and forward disassembly, and both !heap -p -a and !heap -x (or !ext.heap -p -a and !ext.heap -x) output for matching addresses.
     -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address or function location.
     tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
