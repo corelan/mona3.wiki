@@ -66,6 +66,7 @@ To get help for a specific command, either run that command with `-h` or use `!m
 | [stringpos](#command-stringpos) | ✅ | ✅ | ✅ | ✅ |
 | [suggest](#command-suggest) | ✅ | ✅ | ✅ | ✅ |
 | [sym](#command-sym) | ✅ | 🚫 | ✅ | ✅ |
+| [tellme](#command-tellme) | ✅ | 🚫 | ✅ | ✅ |
 | [teb](#command-teb) | ✅ | ✅ | ✅ | ✅ |
 | [tobp](#command-tobp) | ✅ | 🚫 | ✅ | ✅ |
 | [unicodealign](#command-unicodealign) | ✅ | ✅ | ✅ | 🚫 |
@@ -2031,6 +2032,104 @@ Optional arguments (for -clean):
                           (default: scan all symbol cache directories)
 
 NOTE: -clean will delete files automatically, without asking for confirmation.
+```
+
+---
+
+<a id="command-tellme"></a>
+## 🔶 `tellme`
+
+**Alias:** None  
+**Debugger compatibility:** ✅ WinDBG Classic / WinDBGX | 🚫 Immunity Debugger  
+**Architectures:** ✅ x86 | ✅ x64
+
+**Summary**
+
+*Ask an AI engine to analyze the current WinDBG debugger context.*
+
+**Arguments**
+
+- `-ai <engine>`: AI engine to use. If omitted, mona uses the first available installed engine. Supported values: `openai`, `anthropic`. (optional).
+- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
+- `-a <address>`: Optional code address/register/module!symbol/expression to analyse. Primarily useful with `-q 2` when `EIP`/`RIP` is already corrupted. (optional).
+- `-f <file>`: Required for `-q 9`. Template file whose placeholders become named request variables. (conditional).
+- `-dryrun`: Build the full request and write it to `dryrun.txt`, but do not call the API. (optional).
+- `-test`: Override the configured model with a lower-cost test model. (optional).
+
+**Usage:**
+
+```text
+Ask an AI engine to analyze the current WinDBG debugger context.
+
+This command is only available:
+    - under WinDBG
+    - when at least one supported AI Python SDK is installed
+
+Supported engines:
+    - openai
+    - anthropic
+
+Configuration:
+    Choose one of these approaches:
+
+    1. Store settings in mona.ini:
+    !mona config -set openai.key <your OpenAI API key>
+    !mona config -set openai.model gpt-5.2
+    !mona config -set anthropic.key <your Anthropic API key>
+    !mona config -set anthropic.model claude-opus-4-6
+
+    2. Or use environment variables instead:
+    - OPENAI_API_KEY
+    - OPENAI_MODEL
+    - ANTHROPIC_API_KEY
+    - ANTHROPIC_MODEL
+
+Precedence:
+    If both are present, mona.ini values take precedence over environment variables
+
+Arguments:
+    -ai <engine> : AI engine to use. If omitted, mona uses the first available engine
+    -q <number>  : Required. Prompt profile to use:
+                   1 = analyse the crash context
+                   2 = analyse the current function
+                   9 = load a request template from -f <file>
+    -a <address> : Optional code address/register/module!symbol/expression to analyse.
+                   Primarily useful with -q 2 when EIP/RIP is already corrupted
+    -f <file>    : Required for -q 9. Template file whose placeholders become named request variables
+    -dryrun      : Build and display the full prompt/context, but do not call the API
+    -test        : Override the configured model with a lower-cost test model
+
+Examples:
+    !mona tellme -ai openai -q 1
+    !mona tellme -ai anthropic -q 2
+    !mona tellme -ai openai -q 2 -a kernel32!CreateFileW
+    !mona tellme -ai openai -q 2 -a ntdll!RtlAllocateHeap
+    !mona tellme -ai openai -q 9 -f request.txt
+    !mona tellme -ai openai -q 1 -dryrun
+    !mona tellme -ai openai -q 1 -test
+
+Template placeholders for -q 9:
+    [regs]     = current registers and values
+    [stack]    = current stack contents near the stack pointer
+    [heap]     = all heaps and their segments
+    [segments] = all heaps and their segments
+    [chunks]   = all chunks and virtual-allocated blocks in the process
+    [modules]  = all loaded modules with mitigation properties
+    [pattern]  = cyclic pattern of 20280 bytes
+
+For -q 9, placeholders are not pasted inline anymore.
+They are converted into named variables such as {{regs}} and {{stack}},
+and the final request sent to the AI contains:
+    - the template text with those variable references
+    - a separate variables object with the expanded values
+
+Question notes:
+    -q 1 collects crash context, cyclic-pattern hints, and extra chunk/VAD context for registers referenced by the current instruction when available.
+    -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address.
+
+Test model overrides:
+    - OpenAI   : gpt-5.4-nano
+    - Anthropic: claude-3-haiku-20240307
 ```
 
 ---
