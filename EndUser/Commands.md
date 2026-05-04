@@ -2049,12 +2049,14 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-ai <engine>`: AI engine to use. If omitted, mona uses the first available installed engine. Supported values: `openai`, `anthropic`. (optional).
+- `-ai <engine>`: AI engine to use. If omitted, mona uses the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
+- `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
 - `-a <address>`: Optional code address/register/module!symbol/expression to analyse. Primarily useful with `-q 2` when `EIP`/`RIP` is already corrupted. (optional).
-- `-f <file>`: Required for `-q 9`. Template file whose placeholders become named request variables. (conditional).
-- `-dryrun`: Build the full request and write it to `dryrun.txt`, but do not call the API. (optional).
+- `-l <files>`: Optional comma-separated heapdynamics files, for example `-l "file1,file2"`. If omitted, mona will look for `c:\alloc.txt`. Full file contents are added under `heapdynamics`, and focused matches are added under `heapdynamics_mini`. (optional).
+- `-f <file>`: Required for `-q 9`. Template file whose `[variable]` placeholders resolve against the debugger context variables listed below. (conditional).
+- `-dryrun`: Build the request file, but do not call the API or print the full request on screen. (optional).
 - `-test`: Override the configured model with a lower-cost test model. (optional).
 
 **Usage:**
@@ -2072,69 +2074,112 @@ Configuration:
     1. Store settings in mona.ini:
     !mona config -set openai.key <your OpenAI API key>
     !mona config -set openai.model gpt-5.4
+    !mona config -set openai.timeout 90
     !mona config -set anthropic.key <your Anthropic API key>
     !mona config -set anthropic.model claude-opus-4-20250514
+    !mona config -set anthropic.timeout 90
 
     2. Or use environment variables instead:
     - OPENAI_API_KEY
     - OPENAI_MODEL
+    - OPENAI_TIMEOUT
     - ANTHROPIC_API_KEY
     - ANTHROPIC_MODEL
+    - ANTHROPIC_TIMEOUT
 
 Precedence:
     If both are present, mona.ini values take precedence over environment variables
-
-For a single request, -model overrides both config and environment values
+    For a single request, -model and -timeout override both config and environment values
 
 Default models:
     - OpenAI   : gpt-5.4
     - Anthropic: claude-opus-4-20250514
+
+Default timeout:
+    - 60 seconds per request
 
 Common models:
     - OpenAI   : gpt-5.5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano
     - Anthropic: claude-opus-4-1-20250805, claude-opus-4-20250514, claude-sonnet-4-20250514, claude-3-5-haiku-20241022
 
 Arguments:
-    -ai <engine> : AI engine to use. If omitted, mona uses the first available engine
+    -ai <engine> : AI engine to use. If omitted, mona uses the first available engine,
+                   or manual request generation when no supported SDK is installed
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
+    -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the crash context
                    2 = analyse the current function
                    9 = load a request template from -f <file>
     -a <address> : Optional code address/register/module!symbol/expression to analyse.
                    Primarily useful with -q 2 when EIP/RIP is already corrupted
-    -f <file>    : Required for -q 9. Template file whose placeholders become named request variables
-    -dryrun      : Build and display the full prompt/context, but do not call the API
+    -l <files>   : Optional comma-separated heapdynamics files, for example -l "file1,file2"
+                   If omitted, tellme will look for c:\\alloc.txt
+                   Full file contents are added under [heapdynamics], and focused matches
+                   for addresses referenced by the current instruction are added under [heapdynamics_mini]
+    -f <file>    : Required for -q 9. Template file whose [variable] placeholders resolve against the debugger context variables below
+    -dryrun      : Build the request file, but do not call the API or print the full request on screen
     -test        : Override the configured model with a lower-cost test model
 
 Examples:
     !mona tellme -ai openai -q 1
     !mona tellme -ai anthropic -q 2
     !mona tellme -ai openai -q 2 -a kernel32!CreateFileW
-    !mona tellme -ai openai -q 2 -a ntdll!RtlAllocateHeap
+    !mona tellme -ai openai -q 2 -a eip
     !mona tellme -ai openai -model gpt-5.4-mini -q 1
+    !mona tellme -ai openai -q 1 -timeout 120
     !mona tellme -ai openai -q 9 -f request.txt
     !mona tellme -ai openai -q 1 -dryrun
     !mona tellme -ai openai -q 1 -test
 
-Template placeholders for -q 9:
-    [regs]     = current registers and values
-    [stack]    = current stack contents near the stack pointer
-    [heap]     = all heaps and their segments
-    [segments] = all heaps and their segments
-    [chunks]   = all chunks and virtual-allocated blocks in the process
-    [modules]  = all loaded modules with mitigation properties
-    [pattern]  = cyclic pattern of 20280 bytes
+Debugger context variables:
+    [debugger]                    = debugger backend name
+    [debugger_flavor]             = human-readable debugger flavor
+    [architecture]                = target architecture
+    [pointer_size]                = pointer width in bytes
+    [python_version]              = Python version hosting mona
+    [timestamp]                   = local timestamp when the request was built
+    [registers]                   = current register set and values
+    [program_counter]             = current instruction pointer
+    [stack_pointer]               = current stack pointer
+    [pc_disasm]                   = current instruction plus nearby disassembly
+    [pc_page]                     = memory page summary for the current instruction pointer
+    [pc_module]                   = module summary for the current instruction pointer
+    [pc_memory]                   = raw bytes near the current instruction pointer
+    [stack_page]                  = memory page summary for the current stack pointer
+    [stack_memory]                = raw bytes near the current stack pointer
+    [call_stack]                  = WinDBG call stack output
+    [instruction_heap_references] = heap/chunk/pointer context for registers referenced by the current instruction
+    [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
+    [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
+    [analysis_target]             = resolved target address/source for -q 2
+    [current_function]            = current function symbol/disassembly context for -q 2
+    Error variables may also appear when collection fails, for example [registers_error], [instruction_heap_references_error], or [heapdynamics_error]
 
+For -q 1, -q 2, and -q 9, the final request sent to the AI uses the same structured 'variables' object.
 For -q 9, placeholders are not pasted inline.
-They are converted into named variables such as {{regs}} and {{stack}},
+They are converted into named references such as {{registers}} and {{pc_disasm}},
 and the final request sent to the AI contains:
     - the template text with those variable references
     - a separate variables object with the expanded values
 
+Request generation notes:
+    If no supported OpenAI or Anthropic SDK is available, tellme still builds and saves the request file.
+    You can then either install one of those SDKs and use an API key, or submit the saved request manually
+    in ChatGPT, Grok, or another AI tool.
+    With -dryrun, tellme saves the request file and prints only the saved file path instead of dumping the
+    full request to the debugger console.
+
 Question notes:
-    -q 1 collects crash context, cyclic-pattern hints, and extra chunk/VAD context for registers referenced by the current instruction when available.
+    -q 1 collects crash context, cyclic-pattern hints, and extra context for registers referenced by the current instruction.
+         This includes instruction windows around the current PC, pointer dumps and nearby memory for referenced registers,
+         and heap chunk/VAD metadata when those registers point into known heap-managed regions.
+         If heapdynamics files are provided with -l, or c:\\alloc.txt exists, the entire file contents are added under [heapdynamics].
+         Focused matches for addresses referenced by the current instruction are added under [heapdynamics_mini].
+         Matching heapdynamics entries include saved return pointers from alloc/free lines,
+         nearest symbol information, backward and forward disassembly, and !heap -p -a / !ext.heap -p -a output for matching addresses.
     -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address.
+    tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
 Test model overrides:
     - OpenAI   : gpt-5.4-nano
