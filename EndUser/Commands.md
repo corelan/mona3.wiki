@@ -2053,7 +2053,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
-- `-a <address>`: Optional code address/register/module!symbol/expression to analyse. Primarily useful with `-q 2` when `EIP`/`RIP` is already corrupted. (optional).
+- `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this is treated as an extra heap target to investigate. With `-q 2`, this is the code address/function location to analyse, primarily useful when `EIP`/`RIP` is already corrupted. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. Template file whose `[variable]` placeholders resolve against the debugger context variables listed below. (conditional).
@@ -2112,8 +2112,10 @@ Arguments:
                    1 = analyse the crash context
                    2 = analyse the current function
                    9 = load a request template from -f <file>
-    -a <address> : Optional code address/register/module!symbol/expression to analyse.
-                   Primarily useful with -q 2 when EIP/RIP is already corrupted
+    -a <address> : Optional address/register/module!symbol/expression to analyse.
+                   With -q 1, this address is treated as an extra heap target to investigate.
+                   With -q 2, this is the code address/function location to analyse,
+                   primarily useful when EIP/RIP is already corrupted
     -l <files>   : Optional comma-separated context files, for example -l "file1,file2"
                    Any file containing alloc()/free() lines is treated as a heapdynamics log
                    Other files are added as supporting context under [additional_context_files]
@@ -2155,6 +2157,8 @@ Debugger context variables:
     [stack_memory]                = raw bytes near the current stack pointer
     [call_stack]                  = WinDBG call stack output
     [instruction_heap_references] = heap/chunk/pointer context for registers referenced by the current instruction
+    [adjacent_chunks]             = previous/current/next chunk metadata and chunk dps dumps for heap-backed references
+    [heap_analysis_target]        = optional extra heap-focused target address from -a when using -q 1
     [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
     [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
     [additional_context_files]    = user-supplied supporting files from -l that do not contain alloc()/free() lines
@@ -2181,12 +2185,17 @@ Question notes:
     -q 1 collects crash context, cyclic-pattern hints, and extra context for registers referenced by the current instruction.
          This includes instruction windows around the current PC, pointer dumps and nearby memory for referenced registers,
          and heap chunk/VAD metadata when those registers point into known heap-managed regions.
+         If -a is supplied with -q 1, that address is also treated as an extra heap target and included
+         in the heap-reference investigation even if it is not directly referenced by the faulting instruction.
+         When a referenced address resolves into a heap chunk, tellme also adds adjacent_chunks data for the
+         previous/current/next chunk where available, including metadata and dps dumps of the chunk entries.
+         For large chunks, the dps dump is capped at 0x200 bytes (0x200/PTR_SIZE lines).
          If heapdynamics files are supplied via -l, or c:\\alloc.txt exists, the entire heapdynamics file contents are added under [heapdynamics].
          Focused matches for addresses referenced by the current instruction are added under [heapdynamics_mini].
          Any -l files that are not heapdynamics logs are added under [additional_context_files], and -p adds a dedicated [poc_file] entry.
          Matching heapdynamics entries include saved return pointers from alloc/free lines,
          nearest symbol information, backward and forward disassembly, and !heap -p -a / !ext.heap -p -a output for matching addresses.
-    -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address.
+    -q 2 requires a valid current instruction at the selected target address. If the current PC is corrupted, use -a with a known-good code address or function location.
     tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
 Test model overrides:
