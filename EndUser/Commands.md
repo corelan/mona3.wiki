@@ -2061,7 +2061,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this is treated as an extra heap target to investigate. With `-q 2`, this is the code address/function location to analyse, primarily useful when `EIP`/`RIP` is already corrupted. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
-- `-f <file>`: Required for `-q 9`. Template file whose `[variable]` placeholders resolve against the debugger context variables listed below. (conditional).
+- `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona resolves them against the debugger context variables listed below. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`), mona reuses that request body directly instead of rebuilding debugger context. (conditional).
 - `-dryrun`: Build the request file, but do not call the API or print the full request on screen. (optional).
 - `-test`: Override the configured model with a lower-cost test model. (optional).
 
@@ -2071,8 +2071,8 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 Ask an AI engine to analyze the current WinDBG debugger context.
 
 Supported engines:
-    - openai (you may have to complete verification at https://chatgpt.com/cyber first))
-    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude )
+    - openai (you may have to complete verification at https://chatgpt.com/cyber first)
+    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)
 
 Configuration:
     Choose one of these approaches:
@@ -2130,7 +2130,10 @@ Arguments:
                    Heapdynamics contents are added under [heapdynamics], and focused matches
                    for addresses referenced by the current instruction are added under [heapdynamics_mini]
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
-    -f <file>    : Required for -q 9. Template file whose [variable] placeholders resolve against the debugger context variables below
+    -f <file>    : Required for -q 9.
+                   If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
+                   If the file already contains a built request (PROMPT BEGIN/PROMPT END or a raw prompt with Debugger request JSON:),
+                   mona reuses that request body directly instead of rebuilding debugger context
     -dryrun      : Build the request file, but do not call the API or print the full request on screen
     -test        : Override the configured model with a lower-cost test model
 
@@ -2152,7 +2155,7 @@ Debugger context variables:
     [debugger]                    = debugger backend name
     [debugger_flavor]             = human-readable debugger flavor
     [processname]                 = debugged process image name
-    [modules]                     = loaded modules with mitigation/properties summary (rebase, aslr, safeseh, cfg, nx, osdll, version, path)
+    [modules]                     = loaded modules with mitigation/properties summary (rebase, aslr, safeseh, cfg, osdll, version, path)
     [architecture]                = target architecture
     [pointer_size]                = pointer width in bytes
     [python_version]              = Python version hosting mona
@@ -2166,11 +2169,11 @@ Debugger context variables:
     [pc_memory]                   = raw bytes near the current instruction pointer
     [stack_page]                  = memory page summary for the current stack pointer
     [stack_memory]                = raw bytes near the current stack pointer
+    [seh_chain]                   = 32-bit Structured Exception Handling chain summary
+    [findmsp]                     = silent cyclic-pattern analysis results from findmsp
     [call_stack]                  = WinDBG call stack output
-    [instruction_heap_references] = heap/chunk/pointer context for registers referenced by the current instruction
-    [adjacent_chunks]             = previous/current/next chunk metadata and chunk dps dumps for heap-backed references
+    [instruction_heap_references] = heap/chunk/pointer context for all positive register values, with extra focus on current-instruction references
     [heap_analysis_target]        = optional extra heap-focused target address from -a when using -q 1
-    [manual_heap_fallback]        = q1 -a fallback data: heap command output plus a 100-byte-before/after memory window
     [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
     [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
     [additional_context_files]    = user-supplied supporting files from -l that do not contain alloc()/free() lines
@@ -2196,20 +2199,21 @@ Request generation notes:
     Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
     They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
     To use one of those templates, run -q 9 -f ai.q1 or -q 9 -f ai.q2.
+    If the -q 9 file already contains a saved request prompt, mona submits that prompt body directly.
     With -dryrun, tellme saves the request file and prints only the saved file path instead of dumping the
     full request to the debugger console.
 
 Question notes:
-    -q 1 collects crash context, cyclic-pattern hints, and extra context for registers referenced by the current instruction.
-         This includes instruction windows around the current PC, pointer dumps and nearby memory for referenced registers,
-         and heap chunk/VAD metadata when those registers point into known heap-managed regions.
+    -q 1 collects crash context, cyclic-pattern hints, and extra heap/pointer context for the current registers.
+         This includes instruction windows around the current PC, pointer dumps and nearby memory for registers,
+         plus heap chunk/VAD metadata when those register values point into known heap-managed regions.
+         The JSON also includes [findmsp], and on 32-bit targets it includes [seh_chain].
          If -a is supplied with -q 1, that address is also treated as an extra heap target and included
          in the heap-reference investigation even if it is not directly referenced by the faulting instruction.
          If heap walking or getAllSorted() cannot resolve that q1 -a address, tellme still collects fallback data:
          !heap -p -a, !heap -x (or !ext.heap -p -a / !ext.heap -x under WinDBGX), plus a memory dump spanning 100 bytes before and 100 bytes after the address.
-         When a referenced address resolves into a heap chunk, tellme also adds adjacent_chunks data for the
-         previous/current/next chunk where available, including metadata and dps dumps of the chunk entries.
-         For large chunks, the dps dump is capped at 0x200 bytes (0x200/PTR_SIZE lines).
+         When a register value only lands in heap segment memory, tellme uses that as a trigger to inspect !heap -hl
+         and recover neighboring chunk context, including LFH region details when available.
          If heapdynamics files are supplied via -l, or c:\\alloc.txt exists, the entire heapdynamics file contents are added under [heapdynamics].
          Focused matches for addresses referenced by the current instruction are added under [heapdynamics_mini].
          Any -l files that are not heapdynamics logs are added under [additional_context_files], and -p adds a dedicated [poc_file] entry.
