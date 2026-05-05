@@ -8,70 +8,70 @@ To get help for a specific command, either run that command with `-h` or use `!m
 
 ## Commands Overview
 
-| Command | WinDBG | Immunity | x86 | x64 |
-| --- | --- | --- | --- | --- |
-| [?](#command-qmark) | ✅ | ✅ | ✅ | ✅ |
-| [allocmem](#command-allocmem) | ✅ | 🚫 | ✅ | ✅ |
-| [assemble](#command-assemble) | ✅ | ✅ | ✅ | ✅ |
-| [bp](#command-bp) | ✅ | ✅ | ✅ | ✅ |
-| [bpseh](#command-bpseh) | ✅ | ✅ | ✅ | 🚫 |
-| [breakfunc](#command-breakfunc) | ✅ | ✅ | ✅ | ✅ |
-| [bytearray](#command-bytearray) | ✅ | ✅ | ✅ | ✅ |
-| [changeacl](#command-changeacl) | ✅ | 🚫 | ✅ | ✅ |
-| [cleanlog](#command-cleanlog) | ✅ | ✅ | ✅ | ✅ |
-| [compare](#command-compare) | ✅ | ✅ | ✅ | ✅ |
-| [config](#command-config) | ✅ | ✅ | ✅ | ✅ |
-| [copy](#command-copy) | ✅ | ✅ | ✅ | ✅ |
-| [dump](#command-dump) | ✅ | ✅ | ✅ | ✅ |
-| [dumplog](#command-dumplog) | ✅ | 🚫 | ✅ | ✅ |
-| [dumpobj](#command-dumpobj) | ✅ | 🚫 | ✅ | ✅ |
-| [egghunter](#command-egghunter) | ✅ | ✅ | ✅ | 🚫 |
-| [encode](#command-encode) | ✅ | ✅ | ✅ | 🚫 |
-| [filecompare](#command-filecompare) | ✅ | ✅ | ✅ | ✅ |
-| [fillchunk](#command-fillchunk) | ✅ | ✅ | ✅ | ✅ |
-| [find](#command-find) | ✅ | ✅ | ✅ | ✅ |
-| [findmsp](#command-findmsp) | ✅ | ✅ | ✅ | ✅ |
-| [findwild](#command-findwild) | ✅ | ✅ | ✅ | ✅ |
-| [fwptr](#command-fwptr) | ✅ | ✅ | ✅ | 🚫 |
-| [geteat](#command-geteat) | ✅ | ✅ | ✅ | ✅ |
-| [getiat](#command-getiat) | ✅ | ✅ | ✅ | ✅ |
-| [getpc](#command-getpc) | ✅ | ✅ | ✅ | ✅ |
-| [gflags](#command-gflags) | ✅ | ✅ | ✅ | ✅ |
-| [header](#command-header) | ✅ | ✅ | ✅ | ✅ |
-| [heap](#command-heap) | ✅ | ✅ | ✅ | ✅ |
-| [help](#command-help) | ✅ | ✅ | ✅ | ✅ |
-| [hidedebug](#command-hidedebug) | ✅ | ✅ | ✅ | ✅ |
-| [info](#command-info) | ✅ | ✅ | ✅ | ✅ |
-| [infodump](#command-infodump) | ✅ | ✅ | ✅ | ✅ |
-| [jmp](#command-jmp) | ✅ | ✅ | ✅ | ✅ |
-| [jop](#command-jop) | ✅ | ✅ | ✅ | ✅ |
-| [jseh](#command-jseh) | ✅ | ✅ | ✅ | 🚫 |
-| [load](#command-load) | ✅ | ✅ | ✅ | ✅ |
-| [moduleinfo](#command-moduleinfo) | ✅ | ✅ | ✅ | ✅ |
-| [modules](#command-modules) | ✅ | ✅ | ✅ | ✅ |
-| [offset](#command-offset) | ✅ | ✅ | ✅ | ✅ |
-| [pageacl](#command-pageacl) | ✅ | ✅ | ✅ | ✅ |
-| [pattern_create](#command-pattern-create) | ✅ | ✅ | ✅ | ✅ |
-| [pattern_offset](#command-pattern-offset) | ✅ | ✅ | ✅ | ✅ |
-| [peb](#command-peb) | ✅ | ✅ | ✅ | ✅ |
-| [proclayout](#command-proclayout) | ✅ | ✅ | ✅ | ✅ |
-| [rop](#command-rop) | ✅ | ✅ | ✅ | ✅ |
-| [ropfunc](#command-ropfunc) | ✅ | ✅ | ✅ | ✅ |
-| [seh](#command-seh) | ✅ | ✅ | ✅ | 🚫 |
-| [sehchain](#command-sehchain) | ✅ | ✅ | ✅ | 🚫 |
-| [skeleton](#command-skeleton) | ✅ | ✅ | ✅ | ✅ |
-| [stackpivot](#command-stackpivot) | ✅ | ✅ | ✅ | ✅ |
-| [stacks](#command-stacks) | ✅ | ✅ | ✅ | ✅ |
-| [string](#command-string) | ✅ | ✅ | ✅ | ✅ |
-| [stringpos](#command-stringpos) | ✅ | ✅ | ✅ | ✅ |
-| [suggest](#command-suggest) | ✅ | ✅ | ✅ | ✅ |
-| [sym](#command-sym) | ✅ | 🚫 | ✅ | ✅ |
-| [tellme](#command-tellme) | ✅ | 🚫 | ✅ | ✅ |
-| [teb](#command-teb) | ✅ | ✅ | ✅ | ✅ |
-| [tobp](#command-tobp) | ✅ | 🚫 | ✅ | ✅ |
-| [unicodealign](#command-unicodealign) | ✅ | ✅ | ✅ | 🚫 |
-| [update](#command-update) | ✅ | ✅ | ✅ | ✅ |
-| [write](#command-write) | ✅ | ✅ | ✅ | ✅ |
+| Command | Aliases | WinDBG | Immunity | x86 | x64 |
+| --- | --- | --- | --- | --- | --- |
+| [?](#command-qmark) | `eval` | ✅ | ✅ | ✅ | ✅ |
+| [allocmem](#command-allocmem) | `alloc` | ✅ | 🚫 | ✅ | ✅ |
+| [assemble](#command-assemble) | `asm` | ✅ | ✅ | ✅ | ✅ |
+| [bp](#command-bp) | - | ✅ | ✅ | ✅ | ✅ |
+| [bpseh](#command-bpseh) | `sehbp` | ✅ | ✅ | ✅ | 🚫 |
+| [breakfunc](#command-breakfunc) | `bf` | ✅ | ✅ | ✅ | ✅ |
+| [bytearray](#command-bytearray) | `ba` | ✅ | ✅ | ✅ | ✅ |
+| [changeacl](#command-changeacl) | `ca` | ✅ | 🚫 | ✅ | ✅ |
+| [cleanlog](#command-cleanlog) | `clean` | ✅ | ✅ | ✅ | ✅ |
+| [compare](#command-compare) | `cmp` | ✅ | ✅ | ✅ | ✅ |
+| [config](#command-config) | `conf` | ✅ | ✅ | ✅ | ✅ |
+| [copy](#command-copy) | `cp` | ✅ | ✅ | ✅ | ✅ |
+| [dump](#command-dump) | `dmp` | ✅ | ✅ | ✅ | ✅ |
+| [dumplog](#command-dumplog) | `dl` | ✅ | 🚫 | ✅ | ✅ |
+| [dumpobj](#command-dumpobj) | `do` | ✅ | 🚫 | ✅ | ✅ |
+| [egghunter](#command-egghunter) | `egg` | ✅ | ✅ | ✅ | 🚫 |
+| [encode](#command-encode) | `enc` | ✅ | ✅ | ✅ | 🚫 |
+| [filecompare](#command-filecompare) | `fc` | ✅ | ✅ | ✅ | ✅ |
+| [fillchunk](#command-fillchunk) | `fchunk` | ✅ | ✅ | ✅ | ✅ |
+| [find](#command-find) | `f` | ✅ | ✅ | ✅ | ✅ |
+| [findmsp](#command-findmsp) | `findmsf` | ✅ | ✅ | ✅ | ✅ |
+| [findwild](#command-findwild) | `fw` | ✅ | ✅ | ✅ | ✅ |
+| [fwptr](#command-fwptr) | `fwp` | ✅ | ✅ | ✅ | 🚫 |
+| [geteat](#command-geteat) | `eat` | ✅ | ✅ | ✅ | ✅ |
+| [getiat](#command-getiat) | `iat` | ✅ | ✅ | ✅ | ✅ |
+| [getpc](#command-getpc) | - | ✅ | ✅ | ✅ | ✅ |
+| [gflags](#command-gflags) | `gf` | ✅ | ✅ | ✅ | ✅ |
+| [header](#command-header) | - | ✅ | ✅ | ✅ | ✅ |
+| [heap](#command-heap) | `hp` | ✅ | ✅ | ✅ | ✅ |
+| [help](#command-help) | `h` | ✅ | ✅ | ✅ | ✅ |
+| [hidedebug](#command-hidedebug) | `hd` | ✅ | ✅ | ✅ | ✅ |
+| [info](#command-info) | - | ✅ | ✅ | ✅ | ✅ |
+| [infodump](#command-infodump) | `if` | ✅ | ✅ | ✅ | ✅ |
+| [jmp](#command-jmp) | `j` | ✅ | ✅ | ✅ | ✅ |
+| [jop](#command-jop) | - | ✅ | ✅ | ✅ | ✅ |
+| [jseh](#command-jseh) | - | ✅ | ✅ | ✅ | 🚫 |
+| [load](#command-load) | `ld` | ✅ | ✅ | ✅ | ✅ |
+| [moduleinfo](#command-moduleinfo) | `modinfo` | ✅ | ✅ | ✅ | ✅ |
+| [modules](#command-modules) | `mod` | ✅ | ✅ | ✅ | ✅ |
+| [offset](#command-offset) | `os` | ✅ | ✅ | ✅ | ✅ |
+| [pageacl](#command-pageacl) | `pacl` | ✅ | ✅ | ✅ | ✅ |
+| [pattern_create](#command-pattern-create) | `pc` | ✅ | ✅ | ✅ | ✅ |
+| [pattern_offset](#command-pattern-offset) | `po` | ✅ | ✅ | ✅ | ✅ |
+| [peb](#command-peb) | - | ✅ | ✅ | ✅ | ✅ |
+| [proclayout](#command-proclayout) | `pl` | ✅ | ✅ | ✅ | ✅ |
+| [rop](#command-rop) | - | ✅ | ✅ | ✅ | ✅ |
+| [ropfunc](#command-ropfunc) | `rf` | ✅ | ✅ | ✅ | ✅ |
+| [seh](#command-seh) | - | ✅ | ✅ | ✅ | 🚫 |
+| [sehchain](#command-sehchain) | `exchain` | ✅ | ✅ | ✅ | 🚫 |
+| [skeleton](#command-skeleton) | `skel` | ✅ | ✅ | ✅ | ✅ |
+| [stackpivot](#command-stackpivot) | `sp` | ✅ | ✅ | ✅ | ✅ |
+| [stacks](#command-stacks) | - | ✅ | ✅ | ✅ | ✅ |
+| [string](#command-string) | `str` | ✅ | ✅ | ✅ | ✅ |
+| [stringpos](#command-stringpos) | `strpos` | ✅ | ✅ | ✅ | ✅ |
+| [suggest](#command-suggest) | `sg` | ✅ | ✅ | ✅ | ✅ |
+| [sym](#command-sym) | - | ✅ | 🚫 | ✅ | ✅ |
+| [tellme](#command-tellme) | `ai` | ✅ | 🚫 | ✅ | ✅ |
+| [teb](#command-teb) | - | ✅ | ✅ | ✅ | ✅ |
+| [tobp](#command-tobp) | `2bp` | ✅ | 🚫 | ✅ | ✅ |
+| [unicodealign](#command-unicodealign) | `ua` | ✅ | ✅ | ✅ | 🚫 |
+| [update](#command-update) | `up` | ✅ | ✅ | ✅ | ✅ |
+| [write](#command-write) | `w` | ✅ | ✅ | ✅ | ✅ |
 
 ## Overview
 
@@ -1482,7 +1482,9 @@ Mandatory arguments :
 
 **Arguments**
 
-- `-a <address>`: only show page information around this address. (Page before, current page and page after will be displayed) (optional).
+- `-a <address>`: only show page information around this address. By default, 1 page before, the containing page, and 1 page after are displayed. (optional).
+- `-n <number>`: only used together with `-a`. Show up to `<number>` pages before and `<number>` pages after the page that contains the address. (optional).
+- `-acl <type>`: only show pages that match the specified memory protection constant. (optional).
 
 **Usage:**
 
@@ -1491,7 +1493,10 @@ List all mapped pages and show the ACL associated with each page
 
 Optional arguments: 
     -a <address> : only show page information around this address.
-                   (Page before, current page and page after will be displayed)
+                   (By default, 1 page before, the containing page, and 1 page after will be displayed)
+    -n <number>  : only used together with -a. Show up to <number> pages before and
+                   <number> pages after the page that contains the address
+    -acl <type>  : only show pages that match the specified memory protection constant
 ```
 
 ---
@@ -2052,7 +2057,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-e <engine>`: AI engine to use. If omitted, mona uses the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
-- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. (mandatory).
+- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this is treated as an extra heap target to investigate. With `-q 2`, this is the code address/function location to analyse, primarily useful when `EIP`/`RIP` is already corrupted. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
@@ -2066,27 +2071,27 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 Ask an AI engine to analyze the current WinDBG debugger context.
 
 Supported engines:
-    - openai
-    - anthropic
+    - openai (you may have to complete verification at https://chatgpt.com/cyber first))
+    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude )
 
 Configuration:
     Choose one of these approaches:
 
     1. Store settings in mona.ini:
-    !mona config -set openai.key <your OpenAI API key>
-    !mona config -set openai.model gpt-5.4
-    !mona config -set openai.timeout 90
-    !mona config -set anthropic.key <your Anthropic API key>
-    !mona config -set anthropic.model claude-opus-4-20250514
-    !mona config -set anthropic.timeout 90
+       !mona config -set openai.key <your OpenAI API key>
+       !mona config -set openai.model gpt-5.4
+       !mona config -set openai.timeout 90
+       !mona config -set anthropic.key <your Anthropic API key>
+       !mona config -set anthropic.model claude-opus-4-20250514
+       !mona config -set anthropic.timeout 90
 
     2. Or use environment variables instead:
-    - OPENAI_API_KEY
-    - OPENAI_MODEL
-    - OPENAI_TIMEOUT
-    - ANTHROPIC_API_KEY
-    - ANTHROPIC_MODEL
-    - ANTHROPIC_TIMEOUT
+       - OPENAI_API_KEY
+       - OPENAI_MODEL
+       - OPENAI_TIMEOUT
+       - ANTHROPIC_API_KEY
+       - ANTHROPIC_MODEL
+       - ANTHROPIC_TIMEOUT
 
 Precedence:
     If both are present, mona.ini values take precedence over environment variables
@@ -2112,6 +2117,8 @@ Arguments:
                    1 = analyse the crash context
                    2 = analyse the current function
                    9 = load a request template from -f <file>
+                   Running -q 1 or -q 2 also creates ai.q1 or ai.q2 next to mona.ini if missing
+                   Those template files are not used automatically; use -q 9 -f <file> to apply one
     -a <address> : Optional address/register/module!symbol/expression to analyse.
                    With -q 1, this address is treated as an extra heap target to investigate.
                    With -q 2, this is the code address/function location to analyse,
@@ -2136,12 +2143,16 @@ Examples:
     !mona tellme -e openai -model gpt-5.4-mini -q 1
     !mona tellme -e openai -q 1 -timeout 120
     !mona tellme -e openai -q 9 -f request.txt
+    !mona tellme -e openai -q 9 -f ai.q1 -l alloc.txt -p poc.py
+    !mona tellme -e openai -q 9 -f ai.q2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 1 -dryrun
     !mona tellme -e openai -q 1 -test
 
 Debugger context variables:
     [debugger]                    = debugger backend name
     [debugger_flavor]             = human-readable debugger flavor
+    [processname]                 = debugged process image name
+    [modules]                     = loaded modules with mitigation/properties summary (rebase, aslr, safeseh, cfg, nx, osdll, version, path)
     [architecture]                = target architecture
     [pointer_size]                = pointer width in bytes
     [python_version]              = Python version hosting mona
@@ -2181,6 +2192,10 @@ Request generation notes:
     That means manual submission is a supported workflow:
     you can generate the request file and paste it into ChatGPT, Grok, Claude, or another AI tool yourself.
     If you prefer direct API calls from mona instead, install a supported SDK and configure an API key.
+    When you run -q 1 or -q 2, mona also ensures ai.q1 or ai.q2 exists in the same folder as mona.ini.
+    Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
+    They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
+    To use one of those templates, run -q 9 -f ai.q1 or -q 9 -f ai.q2.
     With -dryrun, tellme saves the request file and prints only the saved file path instead of dumping the
     full request to the debugger console.
 
