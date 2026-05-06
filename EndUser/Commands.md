@@ -2057,7 +2057,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` does a dry run by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
-- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
+- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this is treated as an extra heap target to investigate. With `-q 2`, this is the code address/function location to analyse, primarily useful when `EIP`/`RIP` is already corrupted. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
@@ -2134,8 +2134,8 @@ Arguments:
                    1 = analyse the crash context
                    2 = analyse the current function
                    9 = load a request template from -f <file>
-                   Running -q 1 or -q 2 also creates ai.q1 or ai.q2 in the working folder if set,
-                   otherwise next to mona.ini if missing
+                   Running -q 1 or -q 2 also rewrites ai.q1 or ai.q2 in the working folder if set,
+                   otherwise next to mona.ini
                    Those template files are not used automatically; use -q 9 -f <file> to apply one
     -a <address> : Optional address/register/module!symbol/expression to analyse.
                    With -q 1, this address is treated as an extra heap target to investigate.
@@ -2213,7 +2213,7 @@ Request generation notes:
     That means manual submission is a supported workflow:
     you can generate the request file and paste it into ChatGPT, Grok, Claude, or another AI tool yourself.
     If you prefer direct API calls from mona instead, install a supported SDK and configure an API key.
-    When you run -q 1 or -q 2, mona also ensures ai.q1 or ai.q2 exists in the working folder if set,
+    When you run -q 1 or -q 2, mona also rewrites ai.q1 or ai.q2 in the working folder if set,
     otherwise in the same folder as mona.ini.
     Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
     They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
