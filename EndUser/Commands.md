@@ -2054,7 +2054,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona uses the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, then falls back to the first available installed engine, or manual request generation when no supported SDK is installed. Supported values: `openai`, `anthropic`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
@@ -2078,41 +2078,55 @@ Configuration:
     Choose one of these approaches:
 
     1. Store settings in mona.ini:
+       !mona config -set mona.ai.engine openai
        !mona config -set openai.key <your OpenAI API key>
        !mona config -set openai.model gpt-5.4
        !mona config -set openai.timeout 90
+       !mona config -set openai.max_tokens 4096
+       !mona config -set mona.ai.engine anthropic
        !mona config -set anthropic.key <your Anthropic API key>
        !mona config -set anthropic.model claude-opus-4-20250514
        !mona config -set anthropic.timeout 90
+       !mona config -set anthropic.max_tokens 4096
 
     2. Or use environment variables instead:
+       - MONA_AI_ENGINE
        - OPENAI_API_KEY
        - OPENAI_MODEL
        - OPENAI_TIMEOUT
+       - OPENAI_MAX_TOKENS
        - ANTHROPIC_API_KEY
        - ANTHROPIC_MODEL
        - ANTHROPIC_TIMEOUT
+       - ANTHROPIC_MAX_TOKENS
 
 Precedence:
+    If -e is specified, it overrides everything else
+    If -e is omitted, mona checks mona.ai.engine first, then MONA_AI_ENGINE
     If both are present, mona.ini values take precedence over environment variables
     For a single request, -model and -timeout override both config and environment values
+    max_tokens can be controlled via <engine>.max_tokens or the matching environment variable
+    On first use, if exactly one SDK is available mona stores that provider in mona.ai.engine
+    If no supported SDK is available yet, mona stores openai as the default provider
 
 Default models:
     - OpenAI   : gpt-5.4
-    - Anthropic: claude-opus-4-20250514
+    - Anthropic: claude-opus-4-7
 
 Default timeout:
     - 60 seconds per request
 
 Common models:
     - OpenAI   : gpt-5.5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano
-    - Anthropic: claude-opus-4-1-20250805, claude-opus-4-20250514, claude-sonnet-4-20250514, claude-3-5-haiku-20241022
+    - Anthropic: claude-opus-4-7, claude-opus-4-6
 
 Arguments:
-    -e <engine>  : AI engine to use. If omitted, mona uses the first available engine,
+    -e <engine>  : AI engine to use. If omitted, mona checks mona.ai.engine first,
+                   then MONA_AI_ENGINE, then falls back to the first available engine,
                    or manual request generation when no supported SDK is installed
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
+                   For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the crash context
                    2 = analyse the current function
@@ -2138,7 +2152,9 @@ Arguments:
     -test        : Override the configured model with a lower-cost test model
 
 Examples:
-    !mona tellme -e openai -q 1
+    !mona tellme -q 1
+    !mona config -set mona.ai.engine anthropic
+    set MONA_AI_ENGINE=openai
     !mona tellme -e anthropic -q 2
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 2 -a eip
