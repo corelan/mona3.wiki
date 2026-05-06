@@ -2054,7 +2054,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If no default engine is configured and `-e` is omitted, `tellme` announces that fact at the start of the run and switches to dry-run mode by default to avoid accidental token usage. Supported values: `openai`, `anthropic`. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` does a dry run by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
@@ -2109,7 +2109,9 @@ Precedence:
     If neither a default engine nor -e is specified, tellme announces this at the start of the run
     and switches to dry-run mode by default
     On first use, if exactly one SDK is available mona stores that provider in mona.ai.engine
-    If no supported SDK is available yet, mona stores openai as the default provider
+
+Default behavior:
+    No engine specified and no default configured = dry run
 
 Default models:
     - OpenAI   : gpt-5.4
