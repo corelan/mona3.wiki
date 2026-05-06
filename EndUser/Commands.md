@@ -2178,7 +2178,6 @@ Debugger context variables:
     [modules]                     = loaded modules with mitigation/properties summary (rebase, aslr, safeseh, cfg, osdll, version, path)
     [architecture]                = target architecture
     [pointer_size]                = pointer width in bytes
-    [python_version]              = Python version hosting mona
     [timestamp]                   = local timestamp when the request was built
     [registers]                   = current register set and values
     [program_counter]             = current instruction pointer
