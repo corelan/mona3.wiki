@@ -2054,14 +2054,14 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` does a dry run by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` does a dry run by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
-- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
+- `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also creates `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini` if missing. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this is treated as an extra heap target to investigate. With `-q 2`, this is the code address/function location to analyse, primarily useful when `EIP`/`RIP` is already corrupted. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
-- `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona resolves them against the debugger context variables listed below. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`), mona reuses that request body directly instead of rebuilding debugger context. (conditional).
+- `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
 - `-dryrun`: Build the request file, but do not call the API or print the full request on screen. (optional).
 - `-test`: Override the configured model with a lower-cost test model. (optional).
 
@@ -2071,8 +2071,8 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 Ask an AI engine to analyze the current WinDBG debugger context.
 
 Supported engines:
-    - openai (you may have to complete verification at https://chatgpt.com/cyber first)
-    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude)
+    - openai (you may have to complete verification at https://chatgpt.com/cyber first; requires the OpenAI Python SDK)
+    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude; no Anthropic Python SDK required)
 
 Configuration:
     Choose one of these approaches:
@@ -2085,7 +2085,7 @@ Configuration:
        !mona config -set openai.max_tokens 4096
        !mona config -set mona.ai.engine anthropic
        !mona config -set anthropic.key <your Anthropic API key>
-       !mona config -set anthropic.model claude-opus-4-20250514
+       !mona config -set anthropic.model claude-opus-4-7
        !mona config -set anthropic.timeout 90
        !mona config -set anthropic.max_tokens 4096
 
@@ -2108,8 +2108,6 @@ Precedence:
     max_tokens can be controlled via <engine>.max_tokens or the matching environment variable
     If neither a default engine nor -e is specified, tellme announces this at the start of the run
     and switches to dry-run mode by default
-    On first use, if exactly one SDK is available mona stores that provider in mona.ai.engine
-
 Default behavior:
     No engine specified and no default configured = dry run
 
@@ -2136,7 +2134,8 @@ Arguments:
                    1 = analyse the crash context
                    2 = analyse the current function
                    9 = load a request template from -f <file>
-                   Running -q 1 or -q 2 also creates ai.q1 or ai.q2 next to mona.ini if missing
+                   Running -q 1 or -q 2 also creates ai.q1 or ai.q2 in the working folder if set,
+                   otherwise next to mona.ini if missing
                    Those template files are not used automatically; use -q 9 -f <file> to apply one
     -a <address> : Optional address/register/module!symbol/expression to analyse.
                    With -q 1, this address is treated as an extra heap target to investigate.
@@ -2151,8 +2150,8 @@ Arguments:
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
     -f <file>    : Required for -q 9.
                    If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
-                   If the file already contains a built request (PROMPT BEGIN/PROMPT END or a raw prompt with Debugger request JSON:),
-                   mona reuses that request body directly instead of rebuilding debugger context
+                   If the file already contains a built request (PROMPT BEGIN/PROMPT END or a raw prompt with Debugger request JSON:)
+                   and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context
     -dryrun      : Build the request file, but do not call the API or print the full request on screen
     -test        : Override the configured model with a lower-cost test model
 
@@ -2203,12 +2202,10 @@ Debugger context variables:
     [current_function]            = current function symbol/disassembly context for -q 2
     Error variables may also appear when collection fails, for example [registers_error], [instruction_heap_references_error], or [heapdynamics_error]
 
-For -q 1, -q 2, and -q 9, the final request sent to the AI uses the same structured 'variables' object.
-For -q 9, placeholders are not pasted inline.
-They are converted into named references such as {{registers}} and {{pc_disasm}},
-and the final request sent to the AI contains:
-    - the template text with those variable references
-    - a separate variables object with the expanded values
+For -q 1 and -q 2, the final request sent to the AI uses the structured 'variables' object.
+For -q 9, mona reads the template file and replaces placeholders such as [registers] and [pc_disasm]
+with the actual debugger values before submitting the resulting prompt.
+Unknown placeholders are reported and left unchanged instead of aborting prompt generation.
 
 Request generation notes:
     tellme can always build and save the request file, even if no supported OpenAI or Anthropic SDK is installed
@@ -2216,11 +2213,12 @@ Request generation notes:
     That means manual submission is a supported workflow:
     you can generate the request file and paste it into ChatGPT, Grok, Claude, or another AI tool yourself.
     If you prefer direct API calls from mona instead, install a supported SDK and configure an API key.
-    When you run -q 1 or -q 2, mona also ensures ai.q1 or ai.q2 exists in the same folder as mona.ini.
+    When you run -q 1 or -q 2, mona also ensures ai.q1 or ai.q2 exists in the working folder if set,
+    otherwise in the same folder as mona.ini.
     Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
     They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
     To use one of those templates, run -q 9 -f ai.q1 or -q 9 -f ai.q2.
-    If the -q 9 file already contains a saved request prompt, mona submits that prompt body directly.
+    If the -q 9 file already contains a saved request prompt and no placeholders remain, mona submits that prompt body directly.
     With -dryrun, tellme saves the request file and prints only the saved file path instead of dumping the
     full request to the debugger console.
 
@@ -2245,7 +2243,7 @@ Question notes:
 
 Test model overrides:
     - OpenAI   : gpt-5.4-nano
-    - Anthropic: claude-3-haiku-20240307
+    - Anthropic: claude-haiku-4-5
 ```
 
 ---
