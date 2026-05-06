@@ -2192,6 +2192,7 @@ Debugger context variables:
     [findmsp]                     = silent cyclic-pattern analysis results from findmsp
     [call_stack]                  = WinDBG call stack output
     [instruction_heap_references] = heap/chunk/pointer context for all positive register values, with extra focus on current-instruction references
+    [heap_details]                = all heaps, segments, VAD blocks, and segment chunks, using the same size/state logic as proclayout plus the first 16 bytes for each VAD block and chunk
     [heap_analysis_target]        = optional extra heap-focused target address from -a when using -q 1
     [heapdynamics]                = full heapdynamics file contents plus matched-register metadata and saved return-pointer context
     [heapdynamics_mini]           = only the matched heapdynamics lines and nearby context for addresses referenced by the current instruction
