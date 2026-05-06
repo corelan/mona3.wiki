@@ -2158,7 +2158,6 @@ Arguments:
 Examples:
     !mona tellme -q 1
     !mona config -set mona.ai.engine anthropic
-    set MONA_AI_ENGINE=openai
     !mona tellme -e anthropic -q 2
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 2 -a eip
