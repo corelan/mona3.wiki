@@ -2054,7 +2054,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` does a dry run by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`. If neither is set and `-e` is omitted, `tellme` works in offline mode by default and announces that at the start of the run to avoid accidental token usage. Supported values: `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the crash context, `2` = analyse the current function, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
@@ -2062,7 +2062,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
-- `-dryrun`: Build the request file, but do not call the API or print the full request on screen. (optional).
+- `-offline`: Build the request file, but do not call the API or print the full request on screen. Legacy alias: `-dryrun`. (optional).
 - `-test`: Override the configured model with a lower-cost test model. (optional).
 
 **Usage:**
@@ -2107,9 +2107,9 @@ Precedence:
     For a single request, -model and -timeout override both config and environment values
     max_tokens can be controlled via <engine>.max_tokens or the matching environment variable
     If neither a default engine nor -e is specified, tellme announces this at the start of the run
-    and switches to dry-run mode by default
+    and switches to offline mode by default
 Default behavior:
-    No engine specified and no default configured = dry run
+    No engine specified and no default configured = offline mode
 
 Default models:
     - OpenAI   : gpt-5.4
@@ -2126,7 +2126,7 @@ Arguments:
     -e <engine>  : AI engine to use. If omitted, mona checks mona.ai.engine first,
                    then MONA_AI_ENGINE.
                    If no default engine is configured and -e is omitted, tellme announces that fact
-                   at the start of the run and does a dry run by default to avoid consuming API tokens
+                   at the start of the run and works in offline mode by default to avoid consuming API tokens
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
                    For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
@@ -2152,7 +2152,7 @@ Arguments:
                    If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
                    If the file already contains a built request (PROMPT BEGIN/PROMPT END or a raw prompt with Debugger request JSON:)
                    and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context
-    -dryrun      : Build the request file, but do not call the API or print the full request on screen
+    -offline     : Build the request file, but do not call the API or print the full request on screen
     -test        : Override the configured model with a lower-cost test model
 
 Examples:
@@ -2167,7 +2167,7 @@ Examples:
     !mona tellme -e openai -q 9 -f request.txt
     !mona tellme -e openai -q 9 -f ai.q1 -l alloc.txt -p poc.py
     !mona tellme -e openai -q 9 -f ai.q2 -a kernel32!CreateFileW
-    !mona tellme -e openai -q 1 -dryrun
+    !mona tellme -e openai -q 1 -offline
     !mona tellme -e openai -q 1 -test
 
 Debugger context variables:
@@ -2218,7 +2218,7 @@ Request generation notes:
     They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
     To use one of those templates, run -q 9 -f ai.q1 or -q 9 -f ai.q2.
     If the -q 9 file already contains a saved request prompt and no placeholders remain, mona submits that prompt body directly.
-    With -dryrun, tellme saves the request file and prints only the saved file path instead of dumping the
+    With -offline, tellme saves the request file and prints only the saved file path instead of dumping the
     full request to the debugger console.
 
 Question notes:
