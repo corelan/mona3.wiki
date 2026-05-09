@@ -2054,16 +2054,17 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, and otherwise uses `offline`. If the selected default engine has no API key or model configured, `tellme` falls back to `offline`. Supported values: `offline`, `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, and otherwise uses `offline`. If the selected default engine has no API key or model configured, `tellme` falls back to `offline`. Supported values: `offline`, `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. Recent common models: OpenAI `gpt-5.5`, `gpt-5.1`, `gpt-5-mini`, `gpt-5-nano`; Anthropic `claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`. Official model docs: OpenAI `https://developers.openai.com/api/docs/models`; Anthropic `https://platform.claude.com/docs/en/about-claude/models/overview`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
 - `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
+- `-submit`: Skip the confirmation prompt and submit the AI request immediately. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current code location, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this selects the code address to analyse. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
-- `-offline`: Force offline behavior for the current request even when a default engine is configured. Legacy alias: `-dryrun`. (optional).
-- `-test`: Override the configured model with a lower-cost test model. (optional).
+- `-offline`: Force offline behavior for the current request even when a default engine is configured. Legacy alias: `-dryrun`. (optional). No provider model lookup or submission happens in offline mode.
+- `-test`: Override the configured model with a lower-cost test model. OpenAI uses `gpt-5-nano`; Anthropic uses `claude-haiku-4-5`. (optional).
 
 **Usage:**
 
@@ -2072,8 +2073,8 @@ Ask an AI engine to analyze the current WinDBG debugger context.
 
 Supported engines:
     - offline (default when no mona.ini or MONA_AI_ENGINE default is configured; always saves the request without sending it)
-    - openai (you may have to complete verification at https://chatgpt.com/cyber first; requires the OpenAI Python SDK)
-    - anthropic (you may have to complete verification - check https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude; no Anthropic Python SDK required)
+    - openai (recent common models: gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano; requires the OpenAI Python SDK)
+    - anthropic (recent common models: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5; Cyber Verification Program approval can reduce friction for legitimate dual-use work on supported Claude surfaces; no Anthropic Python SDK required)
 
 Configuration:
     Choose one of these approaches:
@@ -2081,12 +2082,12 @@ Configuration:
     1. Store settings in mona.ini:
        !mona config -set mona.ai.engine openai
        !mona config -set openai.key <your OpenAI API key>
-       !mona config -set openai.model gpt-5.4
+       !mona config -set openai.model gpt-5-mini
        !mona config -set openai.timeout 90
        !mona config -set openai.max_tokens 4096
        !mona config -set mona.ai.engine anthropic
        !mona config -set anthropic.key <your Anthropic API key>
-       !mona config -set anthropic.model claude-opus-4-7
+       !mona config -set anthropic.model claude-sonnet-4-6
        !mona config -set anthropic.timeout 90
        !mona config -set anthropic.max_tokens 4096
 
@@ -2112,15 +2113,19 @@ Precedence:
     -offline still overrules a configured default engine for that one request
 
 Default models:
-    - OpenAI   : gpt-5.4
-    - Anthropic: claude-opus-4-7
+    - OpenAI   : gpt-5-mini
+    - Anthropic: claude-sonnet-4-6
 
 Default timeout:
     - 60 seconds per request
 
 Common models:
-    - OpenAI   : gpt-5.5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano
-    - Anthropic: claude-opus-4-7, claude-opus-4-6
+    - OpenAI   : gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano
+    - Anthropic: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5
+
+Official model docs:
+    - OpenAI   : https://developers.openai.com/api/docs/models
+    - Anthropic: https://platform.claude.com/docs/en/about-claude/models/overview
 
 Arguments:
     -e <engine>  : AI engine to use: offline, openai, or anthropic.
@@ -2128,9 +2133,12 @@ Arguments:
                    and otherwise defaults to offline.
                    If the selected default engine has no API key or model configured,
                    tellme also falls back to offline
+                   If you omit -q and a provider engine is configured, tellme prints
+                   the available models visible to that API key instead of submitting a request
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
                    For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
+    -submit      : Skip the confirmation prompt and submit the AI request immediately
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the current crash state
                    2 = analyse the current code location
@@ -2162,7 +2170,9 @@ Examples:
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 2 -a eip
     !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py
-    !mona tellme -e openai -model gpt-5.4-mini -q 1
+    !mona tellme -e openai -model gpt-5-mini -q 1
+    !mona tellme -e anthropic -model claude-sonnet-4-6 -q 1
+    !mona tellme -e openai -q 1 -submit
     !mona tellme -e openai -q 1 -timeout 120
     !mona tellme -e openai -q 9 -f request.txt
     !mona tellme -e openai -q 9 -f ai.q1 -l alloc.txt -p poc.py
@@ -2211,6 +2221,10 @@ Request generation notes:
     That means manual submission is a supported workflow:
     you can generate the request file and paste it into ChatGPT, Grok, Claude, or another AI tool yourself.
     If you prefer direct API calls from mona instead, install a supported SDK and configure an API key.
+    Before a live provider request is sent, tellme queries the provider models API and checks whether
+    the configured model is available to that API key.
+    Direct API requests ask for confirmation by default.
+    Add -submit when you want mona to skip that prompt and send the request immediately.
     When you run -q 1 or -q 2, mona also rewrites ai.q1 or ai.q2 in the working folder if set,
     otherwise in the same folder as mona.ini.
     Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
@@ -2226,7 +2240,7 @@ Question notes:
     tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
 Test model overrides:
-    - OpenAI   : gpt-5.4-nano
+    - OpenAI   : gpt-5-nano
     - Anthropic: claude-haiku-4-5
 ```
 
