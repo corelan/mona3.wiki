@@ -2138,6 +2138,9 @@ Arguments:
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
                    For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
+    -maxsize <kb>: Optional q1 request-size target in kilobytes. By default, tellme keeps the larger evidence set
+                   and only reports the final request size. If you set -maxsize, mona will try to reduce lower-priority
+                   evidence to stay within that target and will record any reductions under [omitted_sections]
     -submit      : Skip the confirmation prompt and submit the AI request immediately
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the current crash state
@@ -2153,8 +2156,9 @@ Arguments:
                    Any file containing alloc()/free() lines is treated as a heapdynamics log
                    Other files are added as supporting context under [additional_context_files]
                    If no heapdynamics log is supplied, tellme will still look for c:\\alloc.txt
-                   Heapdynamics contents are added under [heapdynamics], and focused matches
-                   for addresses referenced by the current instruction are added under [heapdynamics_mini]
+                   For -q 1, focused matches are exposed under [heapdynamics] and [heapdynamics_mini]
+                   and the larger raw heapdynamics context remains available under [heapdynamics_full]
+                   unless you explicitly ask mona to shrink the request with -maxsize
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
     -f <file>    : Required for -q 9.
                    If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
@@ -2174,6 +2178,7 @@ Examples:
     !mona tellme -e anthropic -model claude-sonnet-4-6 -q 1
     !mona tellme -e openai -q 1 -submit
     !mona tellme -e openai -q 1 -timeout 120
+    !mona tellme -e openai -q 1 -maxsize 300
     !mona tellme -e openai -q 9 -f request.txt
     !mona tellme -e openai -q 9 -f ai.q1 -l alloc.txt -p poc.py
     !mona tellme -e openai -q 9 -f ai.q2 -a kernel32!CreateFileW
@@ -2195,16 +2200,24 @@ Debugger context variables:
     [stack_page]               = memory page summary for the current stack pointer
     [pc_memory]                = raw bytes near the current instruction pointer
     [stack_memory]             = raw bytes near the current stack pointer
-    [modules]                  = loaded module summary
+    [modules]                  = crash-focused module summary used by default for -q 1
+    [modules_mini]             = explicit alias of the compact crash-focused module summary
+    [modules_full]             = full loaded module listing
     [call_stack]               = WinDBG call stack output
-    [windbg_analyze]           = output of !analyze -v
+    [windbg_analyze]           = compact !analyze -v crash summary used by default for -q 1
+    [windbg_analyze_mini]      = explicit alias of the compact !analyze -v crash summary
+    [windbg_analyze_full]      = full raw !analyze -v output
     [findmsp]                  = cyclic-pattern analysis results
     [seh_chain]                = 32-bit SEH chain summary
     [instruction_heap_references] = heap and pointer context related to the current instruction
     [heap_details]             = heap, segment, VAD, and chunk summary
     [heap_analysis_target]     = extra heap-focused target from -a when using -q 1
-    [heapdynamics]             = full heapdynamics file contents
-    [heapdynamics_mini]        = focused heapdynamics matches near current references
+    [heapdynamics]             = focused heapdynamics matches used by default for -q 1
+    [heapdynamics_mini]        = explicit alias of the focused heapdynamics matches
+    [heapdynamics_full]        = larger raw heapdynamics context, including file-backed evidence when retained
+    [evidence]                 = deduplicated shared heap and alloc/free evidence records
+    [size_budget]              = final q1 request size and optional requested -maxsize target
+    [omitted_sections]         = sections dropped or blanked only when mini evidence omits data or -maxsize forces reduction
     [additional_context_files] = supporting files from -l that are not heapdynamics logs
     [poc_file]                 = optional PoC/trigger file contents from -p
     [analysis_target]          = resolved target address/source for -q 2
@@ -2212,6 +2225,8 @@ Debugger context variables:
     Error variables may also appear when collection fails
 
 For -q 1 and -q 2, the final request sent to the AI uses the structured 'variables' object.
+For -q 1 specifically, compact variables are used by default, but larger *_full variables are still kept unless
+you explicitly request shrinking with -maxsize.
 For -q 9, mona reads the template file and replaces placeholders such as [registers] and [pc_disasm]
 with the actual debugger values before submitting the resulting prompt.
 Unknown placeholders are reported and left unchanged instead of aborting prompt generation.
