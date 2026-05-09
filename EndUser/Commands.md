@@ -2197,6 +2197,7 @@ Debugger context variables:
     [stack_memory]             = raw bytes near the current stack pointer
     [modules]                  = loaded module summary
     [call_stack]               = WinDBG call stack output
+    [windbg_analyze]           = output of !analyze -v
     [findmsp]                  = cyclic-pattern analysis results
     [seh_chain]                = 32-bit SEH chain summary
     [instruction_heap_references] = heap and pointer context related to the current instruction
