@@ -2061,6 +2061,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
+- `-d <number>`: With `-q 2`, optional call/jump follow depth for nested target disassembly. Default: `1`. Maximum: `3`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
 - `-offline`: Force offline behavior for the current request even when a default engine is configured. Legacy alias: `-dryrun`. (optional). No provider model lookup or submission happens in offline mode.
@@ -2160,6 +2161,8 @@ Arguments:
                    For -q 1, focused matches are exposed under [heapdynamics] and [heapdynamics_mini]
                    and the larger raw heapdynamics context remains available under [heapdynamics_full]
                    unless you explicitly ask mona to shrink the request with -maxsize
+    -d <number>  : With -q 2, optional call/jump follow depth for control_flow_targets.
+                   Default: 1. Maximum: 3.
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
     -f <file>    : Required for -q 9.
                    If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
@@ -2173,6 +2176,7 @@ Examples:
     !mona config -set mona.ai.engine anthropic
     !mona tellme -e anthropic -q 2
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
+    !mona tellme -e openai -q 2 -d 2
     !mona tellme -e openai -q 2 -a eip
     !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py
     !mona tellme -e openai -model gpt-5-mini -q 1
@@ -2226,6 +2230,7 @@ Debugger context variables:
     [additional_function]      = extra q2 function context collected from -a when it differs
     [additional_function_note] = note explaining when -a matched the live EIP/RIP location
     [function_analyses]        = ordered list of q2 function analyses, including invalid-location reports
+    current_function.control_flow_follow_depth = q2 call/jump follow depth used for nested target analysis
     Error variables may also appear when collection fails
 
 For -q 1 and -q 2, the final request sent to the AI uses the structured 'variables' object.
@@ -2257,6 +2262,7 @@ Request generation notes:
 Question notes:
     -q 1 focuses on the current crash state, nearby memory, and related heap context.
     -q 2 focuses on the function containing the live EIP/RIP location and optionally a second function from -a.
+    With -q 2, -d controls how many nested call/jump levels mona will follow when collecting target disassembly.
     tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
 Test model overrides:
