@@ -8,7 +8,7 @@ This page explains
 
 ## 1. Internal Class Structure
 
-You can find a diagram explaing the desired Class layout [here](Developer/ClassLayout.md).
+You can find a diagram explaing the desired Class layout [here](ClassLayout).
 
 Note: this is a work in progress. The current version of mona is note entirely structured like that yet.
 
@@ -75,4 +75,4 @@ Use uppercase for values that are treated as fixed for the lifetime of the curre
 
 Most of mona's implementation still lives in a single large `mona.py` file, so having a quick index of functions and methods is useful when tracing behavior or deciding where new logic belongs.
 
-You can find the full overview of module-level helpers and class methods [here](Developer/Methods.md).
+You can find the full overview of module-level helpers and class methods [here](Methods).
