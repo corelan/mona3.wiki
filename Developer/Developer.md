@@ -1,8 +1,10 @@
 This page explains
 
-1. How mona.py is structured internally
-2. Naming conventions
-3. Helper functions 
+## Table of Contents
+
+1. [Internal Class Structure](#1-internal-class-structure)
+2. [Naming conventions](#2-naming-conventions)
+3. [Methods and helper functions](#3-methods-and-helper-functions)
 
 ## 1. Internal Class Structure
 
@@ -68,3 +70,9 @@ Use uppercase for values that are treated as fixed for the lifetime of the curre
 - Prefer snake_case for functions, methods, and non-class variables unless an existing legacy name must be preserved.
 - Prefer descriptive names over short abbreviations unless the shorter form is already well-established in mona.
 - When adding new module-level mutable state, decide explicitly whether it is regular global state (`g_...`) or cache state (`_..._cache`).
+
+## 3. Methods and helper functions
+
+Most of mona's implementation still lives in a single large `mona.py` file, so having a quick index of functions and methods is useful when tracing behavior or deciding where new logic belongs.
+
+You can find the full overview of module-level helpers and class methods [here](Methods.md).
