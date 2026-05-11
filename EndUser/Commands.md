@@ -2061,6 +2061,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
+- `-cpb <bytes>`: Optional badchars for pointer filtering, for example `\x00\x0a\x0d`. With `-q 1`, and with `-q 9` when the template still resolves live `[findmsp]` context, mona uses this list when looking for first trampoline candidates for registers that point into the cyclic pattern. This is usually a good idea, otherwise the suggested trampoline may contain bytes you already know you cannot use. (optional).
 - `-d <number>`: With `-q 2`, optional call/jump follow depth for nested target disassembly. Default: `1`. Maximum: `3`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
@@ -2161,6 +2162,11 @@ Arguments:
                    For -q 1, focused matches are exposed under [heapdynamics] and [heapdynamics_mini]
                    and the larger raw heapdynamics context remains available under [heapdynamics_full]
                    unless you explicitly ask mona to shrink the request with -maxsize
+    -cpb <bytes> : Optional badchars for pointer filtering, for example '\x00\x0a\x0d'
+                   With -q 1, and with -q 9 when the template still resolves live [findmsp] context,
+                   mona will use this list when looking for first trampoline candidates for registers
+                   that point into the cyclic pattern. This is usually a good idea, otherwise the
+                   suggested trampoline may contain bytes you already know you cannot use
     -d <number>  : With -q 2, optional call/jump follow depth for control_flow_targets.
                    Default: 1. Maximum: 3.
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
@@ -2184,8 +2190,10 @@ Examples:
     !mona tellme -e openai -q 1 -submit
     !mona tellme -e openai -q 1 -timeout 120
     !mona tellme -e openai -q 1 -maxsize 300
+    !mona tellme -e openai -q 1 -cpb '\x00\x0a\x0d'
     !mona tellme -e openai -q 9 -f request.txt
     !mona tellme -e openai -q 9 -f ai.q1 -l alloc.txt -p poc.py
+    !mona tellme -e openai -q 9 -f ai.q1 -cpb '\x00\x0a\x0d'
     !mona tellme -e openai -q 9 -f ai.q2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 1 -offline
     !mona tellme -e openai -q 1 -test
@@ -2213,6 +2221,10 @@ Debugger context variables:
     [windbg_analyze_mini]      = explicit alias of the compact !analyze -v crash summary
     [windbg_analyze_full]      = full raw !analyze -v output
     [findmsp]                  = cyclic-pattern analysis results
+    For q1, and for q9 templates that still resolve live debugger context,
+    registers that point into the pattern may also include a first
+    trampoline candidate from findJMP(). Consider using -cpb so those
+    candidates are filtered against known badchars
     [seh_chain]                = 32-bit SEH chain summary
     [instruction_heap_references] = heap and pointer context related to the current instruction
     [heap_details]             = heap, segment, VAD, and chunk summary
