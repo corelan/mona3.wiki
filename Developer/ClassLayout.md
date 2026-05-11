@@ -25,6 +25,14 @@ Executed by MnDebugger.
 
 
 +------------------------------+
+| MnAI                         |
++------------------------------+
+AI-facing analysis/request orchestration.
+Builds debugger-derived context, prepares prompts/templates, selects the
+configured provider/engine, and handles request/response logging.
+
+
++------------------------------+
 | MnDebugger                   |
 +------------------------------+
 Raw debugger/session interface.
@@ -203,3 +211,37 @@ Specialization of MnHeap for Segment Heaps.
       Large allocations.
       Possible future class: MnLargeBlock.
 ```
+
+Classes currently present in `mona.py` but not represented explicitly above:
+
+- `AIProviderError`
+- `WalkLevel`
+- `MnEncoder`
+- `MnConditionalHook`
+- `MnQueue`
+- `HeapType`
+- `HeapVersion`
+- `MnNTXPChunkEntry`
+- `MnNTVistaChunkEntry`
+- `MnNT8ChunkEntry`
+- `MnNTXPHeap`
+- `MnNTVistaHeap`
+- `MnNT8Heap`
+- `MnNT10Heap`
+- `MnNT11Heap`
+- `MnVirtualAllocdBlocks`
+- `MnNTSegmentBase`
+- `MnNTXPSegment`
+- `MnNTVistaSegment`
+- `MnNTVistaLFH`
+- `MnNT8LFH`
+- `MnNT10LFH`
+- `MnNTVistaSubSegment`
+- `MnNT8SubSegment`
+- `MnNT10SubSegment`
+- `MemoryComparator`
+
+Notes:
+
+- Some of these are implementation-detail helpers or OS-specific specializations of the higher-level classes in the diagram.
+- `MnProc`, `MnPEB`, and `MnTEB` currently exist in code, while this document still uses the desired names `MnProcess`, `MnPeb`, and `MnTeb`.
