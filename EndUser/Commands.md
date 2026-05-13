@@ -2054,9 +2054,10 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 **Arguments**
 
-- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, and otherwise uses `offline`. If the selected default engine has no API key or model configured, `tellme` falls back to `offline`. Supported values: `offline`, `openai`, `anthropic`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP in the current implementation. Recent common models: OpenAI `gpt-5.5`, `gpt-5.1`, `gpt-5-mini`, `gpt-5-nano`; Anthropic `claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`. Official model docs: OpenAI `https://developers.openai.com/api/docs/models`; Anthropic `https://platform.claude.com/docs/en/about-claude/models/overview`. (optional).
+- `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, and otherwise uses `offline`. If the selected default engine has no required configuration or model configured, `tellme` falls back to `offline`. Supported values: `offline`, `openai`, `anthropic`, `ollama`, `customai`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP; Ollama uses `<engine>.url` and does not require a key; CustomAI posts generic JSON to `<engine>.url` and does not require a key. Recent common models: OpenAI `gpt-5.5`, `gpt-5.1`, `gpt-5-mini`, `gpt-5-nano`; Anthropic `claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`. Official model docs: OpenAI `https://developers.openai.com/api/docs/models`; Anthropic `https://platform.claude.com/docs/en/about-claude/models/overview`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
-- `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. (optional).
+- `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. For `ollama` and `customai`, configure `<engine>.response_field` if the returned text is nested inside JSON. (optional).
+- `engine.options.*`: Additional provider request options can be configured generically in `mona.ini` with keys such as `ollama.options.num_ctx=256000`. Model-specific overrides are also supported via keys such as `ollama.options.dolphin-llama3.num_ctx=256000`; these are only applied when that exact model is selected. (configuration note).
 - `-submit`: Skip the confirmation prompt and submit the AI request immediately. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
@@ -2077,6 +2078,8 @@ Supported engines:
     - offline (default when no mona.ini or MONA_AI_ENGINE default is configured; always saves the request without sending it)
     - openai (recent common models: gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano; requires the OpenAI Python SDK)
     - anthropic (recent common models: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5; Cyber Verification Program approval can reduce friction for legitimate dual-use work on supported Claude surfaces; no Anthropic Python SDK required)
+    - ollama (uses <ollama.url> as the Ollama server base URL and posts to /api/generate)
+    - customai (generic POST JSON engine; posts {"model": ..., "prompt": ...} to <customai.url>)
 
 Configuration:
     Choose one of these approaches:
@@ -2092,6 +2095,18 @@ Configuration:
        !mona config -set anthropic.model claude-sonnet-4-6
        !mona config -set anthropic.timeout 90
        !mona config -set anthropic.max_tokens 4096
+       !mona config -set mona.ai.engine ollama
+       !mona config -set ollama.url http://127.0.0.1:11434
+       !mona config -set ollama.model llama3
+       !mona config -set ollama.timeout 90
+       !mona config -set ollama.response_field response
+       !mona config -set mona.ai.engine customai
+       !mona config -set customai.url http://127.0.0.1:8080/api/generate
+       !mona config -set customai.model llama3
+       !mona config -set customai.timeout 90
+       !mona config -set customai.response_field choices.0.message.content
+       !mona config -set ollama.options.num_ctx 256000
+       !mona config -set ollama.options.dolphin-llama3.num_ctx 256000
 
     2. Or use environment variables instead:
        - MONA_AI_ENGINE
@@ -2103,6 +2118,14 @@ Configuration:
        - ANTHROPIC_MODEL
        - ANTHROPIC_TIMEOUT
        - ANTHROPIC_MAX_TOKENS
+       - OLLAMA_URL
+       - OLLAMA_MODEL
+       - OLLAMA_TIMEOUT
+       - OLLAMA_RESPONSE_FIELD
+       - CUSTOMAI_URL
+       - CUSTOMAI_MODEL
+       - CUSTOMAI_TIMEOUT
+       - CUSTOMAI_RESPONSE_FIELD
 
 Precedence:
     If -e is specified, it overrides everything else
@@ -2110,13 +2133,17 @@ Precedence:
     If both are present, mona.ini values take precedence over environment variables
     For a single request, -model and -timeout override both config and environment values
     max_tokens can be controlled via <engine>.max_tokens or the matching environment variable
+    response_field can be controlled via <engine>.response_field or the matching environment variable
+    Additional request options can be configured via <engine>.options.*
     If neither a default engine nor -e is specified, tellme uses offline as the default engine
-    If the default engine has no API key or model configured, tellme falls back to offline
+    If the default engine has no required configuration or model configured, tellme falls back to offline
     -offline still overrules a configured default engine for that one request
 
 Default models:
     - OpenAI   : gpt-5-mini
     - Anthropic: claude-sonnet-4-6
+    - Ollama   : none, must be configured
+    - CustomAI : none, must be configured
 
 Default timeout:
     - 60 seconds per request
@@ -2124,22 +2151,27 @@ Default timeout:
 Common models:
     - OpenAI   : gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano
     - Anthropic: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5
+    - Ollama   : depends on what is installed locally, for example llama3
+    - CustomAI : depends on the target API
 
 Official model docs:
     - OpenAI   : https://developers.openai.com/api/docs/models
     - Anthropic: https://platform.claude.com/docs/en/about-claude/models/overview
 
 Arguments:
-    -e <engine>  : AI engine to use: offline, openai, or anthropic.
+    -e <engine>  : AI engine to use: offline, openai, anthropic, ollama, or customai.
                    If omitted, mona checks mona.ai.engine first, then MONA_AI_ENGINE,
                    and otherwise defaults to offline.
-                   If the selected default engine has no API key or model configured,
+                   If the selected default engine has no required configuration or model configured,
                    tellme also falls back to offline
                    If you omit -q and a provider engine is configured, tellme prints
-                   the available models visible to that API key instead of submitting a request
+                   the available models visible to that provider configuration instead of submitting a request
+                   For ollama/customai, a key is not required; those engines use <engine>.url instead
+                   Engine-specific request options can be configured generically via <engine>.options.*
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
     -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
                    For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
+                   For ollama/customai response parsing, configure <engine>.response_field if the returned text is nested in JSON
     -maxsize <kb>: Optional q1 request-size target in kilobytes. By default, tellme keeps the larger evidence set
                    and only reports the final request size. If you set -maxsize, mona will try to reduce lower-priority
                    evidence to stay within that target and will record any reductions under [omitted_sections]
@@ -2181,6 +2213,15 @@ Examples:
     !mona tellme -q 1
     !mona config -set mona.ai.engine anthropic
     !mona tellme -e anthropic -q 2
+    !mona config -set mona.ai.engine ollama
+    !mona config -set ollama.url http://127.0.0.1:11434
+    !mona config -set ollama.model llama3
+    !mona tellme -e ollama -q 1
+    !mona config -set mona.ai.engine customai
+    !mona config -set customai.url http://127.0.0.1:8080/api/generate
+    !mona config -set customai.model llama3
+    !mona config -set customai.response_field choices.0.message.content
+    !mona tellme -e customai -q 1
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 2 -d 2
     !mona tellme -e openai -q 2 -a eip
@@ -2253,13 +2294,18 @@ with the actual debugger values before submitting the resulting prompt.
 Unknown placeholders are reported and left unchanged instead of aborting prompt generation.
 
 Request generation notes:
-    tellme can always build and save the request file, even if no supported OpenAI or Anthropic SDK is installed
-    and/or no API key is configured.
+    tellme can always build and save the request file, even if no supported OpenAI SDK is installed
+    and/or no provider credentials or URL are configured.
     That means manual submission is a supported workflow:
     you can generate the request file and paste it into ChatGPT, Grok, Claude, or another AI tool yourself.
-    If you prefer direct API calls from mona instead, install a supported SDK and configure an API key.
+    If you prefer direct API calls from mona instead, install a supported SDK where needed and configure the engine settings.
     Before a live provider request is sent, tellme queries the provider models API and checks whether
-    the configured model is available to that API key.
+    the configured model is available to that provider configuration when the engine supports model discovery.
+    If mona.ini contains entries such as <engine>.options.name=value, tellme collects them into an
+    'options' object and includes that object in the provider request body.
+    Model-specific overrides are also supported via keys such as <engine>.options.<model>.name=value.
+    Those entries are only applied when that exact model is selected, and they override generic
+    <engine>.options.name values when both are present.
     Direct API requests ask for confirmation by default.
     Add -submit when you want mona to skip that prompt and send the request immediately.
     When you run -q 1 or -q 2, mona also rewrites ai.q1 or ai.q2 in the working folder if set,
