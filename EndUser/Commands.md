@@ -2056,7 +2056,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 
 - `-e <engine>`: AI engine to use. If omitted, mona checks `mona.ai.engine` first, then `MONA_AI_ENGINE`, and otherwise uses `offline`. If the selected default engine has no required configuration or model configured, `tellme` falls back to `offline`. Supported values: `offline`, `openai`, `anthropic`, `ollama`, `customai`. OpenAI requires the OpenAI Python SDK; Anthropic uses direct HTTP; Ollama uses `<engine>.url` and does not require a key; CustomAI posts generic JSON to `<engine>.url` and does not require a key. Recent common models: OpenAI `gpt-5.5`, `gpt-5.1`, `gpt-5-mini`, `gpt-5-nano`; Anthropic `claude-opus-4-7`, `claude-sonnet-4-6`, `claude-haiku-4-5`. Official model docs: OpenAI `https://developers.openai.com/api/docs/models`; Anthropic `https://platform.claude.com/docs/en/about-claude/models/overview`. (optional).
 - `-model <id>`: Optional explicit model override. If specified, this wins over mona.ini and environment variables for the current request. (optional).
-- `-timeout <s>`: Optional per-request timeout in seconds. Use this when larger prompts or slower models time out. For `ollama` and `customai`, configure `<engine>.response_field` if the returned text is nested inside JSON. (optional).
+- `-timeout <s>`: Optional base timeout in seconds for each provider request attempt. Use this when larger prompts or slower models time out. Timeout retries are attempted up to 5 times total. Each timeout retry adds 120 seconds and waits 10 seconds before resubmitting. For `ollama` and other local/self-hosted engines, you may need to increase this in line with the performance of the local model and hardware. For `ollama` and `customai`, configure `<engine>.response_field` if the returned text is nested inside JSON. (optional).
 - `engine.options.*`: Additional provider request options can be configured generically in `mona.ini` with keys such as `ollama.options.num_ctx=256000`. Model-specific overrides are also supported via keys such as `ollama.options.dolphin-llama3.num_ctx=256000`; these are only applied when that exact model is selected. (configuration note).
 - `-submit`: Skip the confirmation prompt and submit the AI request immediately. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
@@ -2078,7 +2078,7 @@ Supported engines:
     - offline (default when no mona.ini or MONA_AI_ENGINE default is configured; always saves the request without sending it)
     - openai (recent common models: gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano; requires the OpenAI Python SDK)
     - anthropic (recent common models: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5; Cyber Verification Program approval can reduce friction for legitimate dual-use work on supported Claude surfaces; no Anthropic Python SDK required)
-    - ollama (uses <ollama.url> as the Ollama server base URL and posts to /api/generate)
+    - ollama (supports either an OpenAI-style /v1/responses URL or a native Ollama /api/generate URL; if you provide only a base URL, mona will use the native /api/generate path)
     - customai (generic POST JSON engine; posts {"model": ..., "prompt": ...} to <customai.url>)
 
 Configuration:
@@ -2088,22 +2088,34 @@ Configuration:
        !mona config -set mona.ai.engine openai
        !mona config -set openai.key <your OpenAI API key>
        !mona config -set openai.model gpt-5-mini
-       !mona config -set openai.timeout 90
+       !mona config -set openai.timeout 300
        !mona config -set openai.max_tokens 4096
+       !mona config -set mona.ai.engine openaiagents
+       !mona config -set openaiagents.key <your OpenAI API key>
+       !mona config -set openaiagents.model gpt-5-mini
+       !mona config -set openaiagents.url http://127.0.0.1:8765
+       !mona config -set openaiagents.bridge.python py -3.14
+       !mona config -set openaiagents.reasoning_effort high
+       !mona config -set openaiagents.verbosity low
+       !mona config -set openaiagents.max_turns 8
+       !mona config -set openaiagents.max_tokens 8192
        !mona config -set mona.ai.engine anthropic
        !mona config -set anthropic.key <your Anthropic API key>
        !mona config -set anthropic.model claude-sonnet-4-6
-       !mona config -set anthropic.timeout 90
+       !mona config -set anthropic.timeout 300
        !mona config -set anthropic.max_tokens 4096
        !mona config -set mona.ai.engine ollama
-       !mona config -set ollama.url http://127.0.0.1:11434
+       !mona config -set ollama.url http://127.0.0.1:11434/v1/responses
        !mona config -set ollama.model llama3
-       !mona config -set ollama.timeout 90
+       !mona config -set ollama.timeout 300
        !mona config -set ollama.response_field response
+       Use /v1/responses when your Ollama endpoint exposes the OpenAI-style Responses API.
+       Use http://127.0.0.1:11434/api/generate if you want to force the native Ollama generate API.
+       A plain base URL such as http://127.0.0.1:11434 also works and will be treated as native Ollama.
        !mona config -set mona.ai.engine customai
        !mona config -set customai.url http://127.0.0.1:8080/api/generate
        !mona config -set customai.model llama3
-       !mona config -set customai.timeout 90
+       !mona config -set customai.timeout 300
        !mona config -set customai.response_field choices.0.message.content
        !mona config -set ollama.options.num_ctx 256000
        !mona config -set ollama.options.dolphin-llama3.num_ctx 256000
@@ -2114,6 +2126,10 @@ Configuration:
        - OPENAI_MODEL
        - OPENAI_TIMEOUT
        - OPENAI_MAX_TOKENS
+       - OPENAIAGENTS_URL
+       - OPENAIAGENTS_REASONING_EFFORT
+       - OPENAIAGENTS_VERBOSITY
+       - OPENAIAGENTS_MAX_TURNS
        - ANTHROPIC_API_KEY
        - ANTHROPIC_MODEL
        - ANTHROPIC_TIMEOUT
@@ -2141,12 +2157,20 @@ Precedence:
 
 Default models:
     - OpenAI   : gpt-5-mini
+    - OpenAIAgents: gpt-5-mini
     - Anthropic: claude-sonnet-4-6
     - Ollama   : none, must be configured
     - CustomAI : none, must be configured
 
 Default timeout:
-    - 60 seconds per request
+    - 300 seconds base timeout per request
+    - q3 adds 30 seconds when no explicit timeout override is set
+    - On timeout, tellme retries up to 5 attempts total
+    - Each retry adds 120 seconds to the timeout and waits 10 seconds before retrying
+    - openaiagents derives a default max_tokens budget from request size when no explicit value is set
+      The derived budget uses a floor of 8192 and a cap of 24576
+    - For ollama or other local/self-hosted engines, increase the timeout to match the speed of the model and hardware.
+      Larger local models often need 300 seconds or more.
 
 Common models:
     - OpenAI   : gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano
@@ -2159,17 +2183,25 @@ Official model docs:
     - Anthropic: https://platform.claude.com/docs/en/about-claude/models/overview
 
 Arguments:
-    -e <engine>  : AI engine to use: offline, openai, anthropic, ollama, or customai.
+    -e <engine>  : AI engine to use: offline, openai, openaiagents, anthropic, ollama, or customai.
                    If omitted, mona checks mona.ai.engine first, then MONA_AI_ENGINE,
                    and otherwise defaults to offline.
                    If the selected default engine has no required configuration or model configured,
                    tellme also falls back to offline
                    If you omit -q and a provider engine is configured, tellme prints
                    the available models visible to that provider configuration instead of submitting a request
+                   openaiagents briefly validates the external bridge Python environment before submission
+                   openaiagents launches a persistent localhost bridge outside the debugger and queues the job there
                    For ollama/customai, a key is not required; those engines use <engine>.url instead
                    Engine-specific request options can be configured generically via <engine>.options.*
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
-    -timeout <s> : Optional per-request timeout in seconds. Use this when larger prompts or slower models time out
+    -timeout <s> : Optional base timeout in seconds for each provider request attempt
+                   Use this when larger prompts or slower models time out
+                   Timeout retries are attempted up to 5 times total
+                   Each timeout retry adds 120 seconds and waits 10 seconds before resubmitting
+                   For ollama and other local/self-hosted engines, you may need to increase this in line with
+                   the performance of the local model and hardware
+                   For openaiagents response truncation, increase openaiagents.max_tokens or OPENAI_MAX_TOKENS
                    For response truncation, increase anthropic.max_tokens or ANTHROPIC_MAX_TOKENS
                    For ollama/customai response parsing, configure <engine>.response_field if the returned text is nested in JSON
     -maxsize <kb>: Optional q1 request-size target in kilobytes. By default, tellme keeps the larger evidence set
@@ -2214,9 +2246,11 @@ Examples:
     !mona config -set mona.ai.engine anthropic
     !mona tellme -e anthropic -q 2
     !mona config -set mona.ai.engine ollama
-    !mona config -set ollama.url http://127.0.0.1:11434
+    !mona config -set ollama.url http://127.0.0.1:11434/v1/responses
     !mona config -set ollama.model llama3
     !mona tellme -e ollama -q 1
+    !mona config -set ollama.url http://127.0.0.1:11434/api/generate
+    !mona tellme -e ollama -q 1 -timeout 300
     !mona config -set mona.ai.engine customai
     !mona config -set customai.url http://127.0.0.1:8080/api/generate
     !mona config -set customai.model llama3
@@ -2229,6 +2263,7 @@ Examples:
     !mona tellme -e openai -model gpt-5-mini -q 1
     !mona tellme -e anthropic -model claude-sonnet-4-6 -q 1
     !mona tellme -e openai -q 1 -submit
+    !mona tellme -e openaiagents -q 1 -submit
     !mona tellme -e openai -q 1 -timeout 120
     !mona tellme -e openai -q 1 -maxsize 300
     !mona tellme -e openai -q 1 -cpb '\x00\x0a\x0d'
