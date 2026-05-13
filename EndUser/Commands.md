@@ -2152,7 +2152,7 @@ Precedence:
     response_field can be controlled via <engine>.response_field or the matching environment variable
     Additional request options can be configured via <engine>.options.*
     If neither a default engine nor -e is specified, tellme uses offline as the default engine
-    If the default engine has no required configuration or model configured, tellme falls back to offline
+    If the default engine has no required key or URL configuration, tellme falls back to offline
     -offline still overrules a configured default engine for that one request
 
 Default models:
@@ -2167,10 +2167,12 @@ Default timeout:
     - q3 adds 30 seconds when no explicit timeout override is set
     - On timeout, tellme retries up to 5 attempts total
     - Each retry adds 120 seconds to the timeout and waits 10 seconds before retrying
-    - openaiagents derives a default max_tokens budget from request size when no explicit value is set
-      The derived budget uses a floor of 8192 and a cap of 24576
     - For ollama or other local/self-hosted engines, increase the timeout to match the speed of the model and hardware.
       Larger local models often need 300 seconds or more.
+
+Default output budget:
+    - openaiagents derives a default max_tokens budget from request size when no explicit value is set
+      The derived budget uses a floor of 8192 and a cap of 24576
 
 Common models:
     - OpenAI   : gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano
@@ -2186,12 +2188,12 @@ Arguments:
     -e <engine>  : AI engine to use: offline, openai, openaiagents, anthropic, ollama, or customai.
                    If omitted, mona checks mona.ai.engine first, then MONA_AI_ENGINE,
                    and otherwise defaults to offline.
-                   If the selected default engine has no required configuration or model configured,
+                   If the selected default engine has no required key or URL configuration,
                    tellme also falls back to offline
                    If you omit -q and a provider engine is configured, tellme prints
                    the available models visible to that provider configuration instead of submitting a request
-                   openaiagents briefly validates the external bridge Python environment before submission
-                   openaiagents launches a persistent localhost bridge outside the debugger and queues the job there
+                   openaiagents briefly validates the external bridge Python environment, then queues the request
+                   through a persistent localhost bridge running outside the debugger
                    For ollama/customai, a key is not required; those engines use <engine>.url instead
                    Engine-specific request options can be configured generically via <engine>.options.*
     -model <id>  : Optional explicit model override. If specified, this wins over mona.ini and environment variables
