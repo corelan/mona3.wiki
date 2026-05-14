@@ -2062,7 +2062,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
-- `-cpb <bytes>`: Optional badchars for pointer filtering, for example `\x00\x0a\x0d`. With `-q 1`, and with `-q 9` when the template still resolves live `[findmsp]` context, mona uses this list when looking for first trampoline candidates for registers that point into the cyclic pattern. This is usually a good idea, otherwise the suggested trampoline may contain bytes you already know you cannot use. (optional).
+- `-cpb <bytes>`: Optional badchars for pointer filtering, for example `\x00\x0a\x0d`. With `-q 1`, and with `-q 9` when the template still resolves live `[findmsp]` context, mona uses this list when looking for first trampoline candidates for registers that point into the cyclic pattern, and for `[findseh]` candidates when findmsp confirms an SEH overwrite. This is usually a good idea, otherwise the suggested trampoline or SEH candidate may contain bytes you already know you cannot use. (optional).
 - `-d <number>`: With `-q 2`, optional call/jump follow depth for nested target disassembly. Default: `1`. Maximum: `3`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
@@ -2303,6 +2303,8 @@ Debugger context variables:
     registers that point into the pattern may also include a first
     trampoline candidate from findJMP(). Consider using -cpb so those
     candidates are filtered against known badchars
+    [findseh]                  = automatic findSEH search results when findmsp confirms an SEH overwrite,
+                                 using the same -cpb badchar filter when supplied
     [seh_chain]                = 32-bit SEH chain summary
     [instruction_heap_references] = heap and pointer context related to the current instruction
     [heap_details]             = heap, segment, VAD, and chunk summary
