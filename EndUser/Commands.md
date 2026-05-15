@@ -2059,11 +2059,13 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-timeout <s>`: Optional base timeout in seconds for each provider request attempt. Use this when larger prompts or slower models time out. Timeout retries are attempted up to 5 times total. Each timeout retry adds 120 seconds and waits 10 seconds before resubmitting. For `ollama` and other local/self-hosted engines, you may need to increase this in line with the performance of the local model and hardware. For `ollama` and `customai`, configure `<engine>.response_field` if the returned text is nested inside JSON. (optional).
 - `engine.options.*`: Additional provider request options can be configured generically in `mona.ini` with keys such as `ollama.options.num_ctx=256000`. Model-specific overrides are also supported via keys such as `ollama.options.dolphin-llama3.num_ctx=256000`; these are only applied when that exact model is selected. (configuration note).
 - `-submit`: Skip the confirmation prompt and submit the AI request immediately. (optional).
-- `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `9` = load a request template from `-f <file>`. Running `-q 1` or `-q 2` also rewrites `ai.q1` or `ai.q2` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
+- `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `3` = analyse whether a controlled heap chunk can steer execution to a target address or, without `-t`, discover the best reachable chunk-modification paths and controlled-data consumption sinks such as vftable use or indirect call/jmp, `9` = load a request template from `-f <file>`. Running `-q 1`, `-q 2`, or `-q 3` also rewrites `ai.q1`, `ai.q2`, or `ai.q3` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
+- `-c <address>`: With `-q 3`, required controlled heap chunk address. q3 treats this chunk as the attacker-controlled input and asks which offsets and values would be needed to influence reachable code paths. (conditional).
+- `-t <address>`: With `-q 3`, optional target code address to reach. If omitted, q3 switches to discovery mode and looks for reachable paths that can modify the controlled chunk or consume controlled data in a way that could lead to `EIP/RIP` control. If supplied, q3 switches to targeted mode and asks whether execution can plausibly reach that address by changing only bytes inside the controlled chunk. (conditional).
 - `-l <files>`: Optional comma-separated context files. Files that contain `alloc()`/`free()` lines are treated as heapdynamics logs; the others are added as supporting context. If no heapdynamics log is supplied, mona still looks for `c:\alloc.txt`. (optional).
 - `-cpb <bytes>`: Optional badchars for pointer filtering, for example `\x00\x0a\x0d`. With `-q 1`, and with `-q 9` when the template still resolves live `[findmsp]` context, mona uses this list when looking for first trampoline candidates for registers that point into the cyclic pattern, and for `[findseh]` candidates when findmsp confirms an SEH overwrite. This is usually a good idea, otherwise the suggested trampoline or SEH candidate may contain bytes you already know you cannot use. (optional).
-- `-d <number>`: With `-q 2`, optional call/jump follow depth for nested target disassembly. Default: `1`. Maximum: `3`. (optional).
+- `-d <number>`: With `-q 2` or `-q 3`, optional call/jump follow depth for nested target disassembly and reachable control-flow expansion. For `-q 3`, the same depth is also used for caller-frame inspection on the return-resume path. Default: `2`. Maximum: `4`. (optional).
 - `-p <file>`: Optional PoC/trigger file. Its full contents are added under `poc_file`. (optional).
 - `-f <file>`: Required for `-q 9`. If the file contains `[variable]` placeholders, mona collects live debugger context and replaces recognized placeholders inline before submitting the prompt. Unrecognized placeholders are reported and left unchanged. If the file already contains a built request (`PROMPT BEGIN`/`PROMPT END` or a raw prompt with `Debugger request JSON:`) and no placeholders remain, mona reuses that request body directly instead of rebuilding debugger context. (conditional).
 - `-offline`: Force offline behavior for the current request even when a default engine is configured. Legacy alias: `-dryrun`. (optional). No provider model lookup or submission happens in offline mode.
@@ -2213,14 +2215,26 @@ Arguments:
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the current crash state
                    2 = analyse the current EIP/RIP function, plus an optional extra function from -a
+                   3 = analyse whether a controlled heap chunk can steer execution to a target address,
+                       or, without -t, discover the best reachable chunk-modification paths and
+                       controlled-data consumption sinks such as vftable use or indirect call/jmp
                    9 = load a request template from -f <file>
-                   Running -q 1 or -q 2 also rewrites ai.q1 or ai.q2 in the working folder if set,
+                   Running -q 1, -q 2, or -q 3 also rewrites ai.q1, ai.q2, or ai.q3 in the working folder if set,
                    otherwise next to mona.ini
                    Those template files are not used automatically; use -q 9 -f <file> to apply one
     -a <address> : Optional address/register/module!symbol/expression to analyse.
                    With -q 1, this adds an extra heap target.
                    With -q 2, this adds a second function analysis rooted at that location,
                    while still keeping the live EIP/RIP function as the primary context
+    -c <address> : With -q 3, required controlled heap chunk address.
+                   q3 treats that chunk as the attacker-controlled input and asks which
+                   offsets and values would be needed to influence reachable code paths.
+    -t <address> : With -q 3, optional target code address to reach.
+                   If omitted, q3 switches to discovery mode and looks for reachable paths
+                   that can modify the controlled chunk or consume controlled data in a way
+                   that could lead to EIP/RIP control.
+                   If supplied, q3 switches to targeted mode and asks whether execution can
+                   plausibly reach that address by changing only bytes inside the controlled chunk.
     -l <files>   : Optional comma-separated context files, for example -l "file1,file2"
                    Any file containing alloc()/free() lines is treated as a heapdynamics log
                    Other files are added as supporting context under [additional_context_files]
@@ -2233,8 +2247,11 @@ Arguments:
                    mona will use this list when looking for first trampoline candidates for registers
                    that point into the cyclic pattern. This is usually a good idea, otherwise the
                    suggested trampoline may contain bytes you already know you cannot use
-    -d <number>  : With -q 2, optional call/jump follow depth for control_flow_targets.
-                   Default: 1. Maximum: 3.
+    -d <number>  : With -q 2 or -q 3, optional call/jump follow depth for control_flow_targets.
+                   For -q 3, the same depth is also used as the default number of caller frames
+                   to inspect on the return-resume path.
+                   q3 follows direct branches/calls/jumps, nested callees, and caller-side resume paths.
+                   Default: 2. Maximum: 4.
     -p <file>    : Optional PoC/trigger file. The full file contents are added under [poc_file]
     -f <file>    : Required for -q 9.
                    If the file contains [variable] placeholders, mona resolves them against the debugger context variables below.
@@ -2261,6 +2278,9 @@ Examples:
     !mona tellme -e openai -q 2 -a kernel32!CreateFileW
     !mona tellme -e openai -q 2 -d 2
     !mona tellme -e openai -q 2 -a eip
+    !mona tellme -e openai -q 3 -c poi(esp+4) -t kernel32!CreateFileW
+    !mona tellme -e openai -q 3 -c eax -t kernel32!VirtualProtect -d 2
+    !mona tellme -e openai -q 3 -c eax
     !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py
     !mona tellme -e openai -model gpt-5-mini -q 1
     !mona tellme -e anthropic -model claude-sonnet-4-6 -q 1
@@ -2347,11 +2367,11 @@ Request generation notes:
     <engine>.options.name values when both are present.
     Direct API requests ask for confirmation by default.
     Add -submit when you want mona to skip that prompt and send the request immediately.
-    When you run -q 1 or -q 2, mona also rewrites ai.q1 or ai.q2 in the working folder if set,
+    When you run -q 1, -q 2, or -q 3, mona also rewrites ai.q1, ai.q2, or ai.q3 in the working folder if set,
     otherwise in the same folder as mona.ini.
     Those files are reusable request templates built with [variable] placeholders instead of live debugger values.
-    They are provided for inspection or reuse and are not applied automatically during -q 1 or -q 2.
-    To use one of those templates, run -q 9 -f ai.q1 or -q 9 -f ai.q2.
+    They are provided for inspection or reuse and are not applied automatically during -q 1, -q 2, or -q 3.
+    To use one of those templates, run -q 9 -f ai.q1, ai.q2, or ai.q3.
     If the -q 9 file already contains a saved request prompt and no placeholders remain, mona submits that prompt body directly.
     With -offline, tellme saves the request file and prints only the saved file path instead of dumping the
     full request to the debugger console.
@@ -2359,7 +2379,8 @@ Request generation notes:
 Question notes:
     -q 1 focuses on the current crash state, nearby memory, and related heap context.
     -q 2 focuses on the function containing the live EIP/RIP location and optionally a second function from -a.
-    With -q 2, -d controls how many nested call/jump levels mona will follow when collecting target disassembly.
+    -q 3 focuses on a controlled heap chunk and bounded reachability from the live EIP/RIP location. In targeted mode (-t supplied), it asks whether changing only bytes in that chunk can reach the target address. In discovery mode (no -t), it looks for the strongest reachable chunk-modification paths and EIP/RIP-control sinks, including parent/caller resume paths from the call stack, and asks the AI to spell out the required chunk offsets and values for up to two strong scenarios.
+    With -q 2 and -q 3, -d controls how many nested call/jump levels mona will follow when collecting target disassembly. For -q 3, that same depth also controls how many caller frames mona inspects for return-resume analysis.
     tellme is always registered under WinDBG. If the AI SDK import fails at runtime, mona will report the actual import error instead of hiding the command.
 
 Test model overrides:
