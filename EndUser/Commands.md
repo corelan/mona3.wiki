@@ -2338,14 +2338,26 @@ Debugger context variables:
     [additional_context_files] = supporting files from -l that are not heapdynamics logs
     [poc_file]                 = optional PoC/trigger file contents from -p
     [analysis_target]          = live EIP/RIP address/source used as the primary q2 context
+    [q3_goal]                  = q3 mode selector: targeted reachability or untargeted discovery
     [current_function]         = function context for the live EIP/RIP location
     [additional_function]      = extra q2 function context collected from -a when it differs
     [additional_function_note] = note explaining when -a matched the live EIP/RIP location
     [function_analyses]        = ordered list of q2 function analyses, including invalid-location reports
-    current_function.control_flow_follow_depth = q2 call/jump follow depth used for nested target analysis
+    [reachability_target]      = q3 target address summary, disassembly, symbol, and page/module details
+    [controlled_chunk]         = q3 controlled chunk metadata, memory preview, and chunk dump context
+    [controlled_chunk_references] = q3 registers and stack slots that already point into the controlled chunk
+    [target_function]          = q3 containing-function context for the target address
+    [return_context]           = q3 saved return-site context when the current function needs to return first
+    [return_resume_analysis]   = q3 caller-resume wrapper with retaddr, caller, resume disassembly, branch targets, and indirect transfers
+    [caller_function]          = q3 containing-function context for the immediate caller resume site
+    [caller_chain]             = q3 list of caller resume frames inspected on the return-resume path
+    [caller_resume_window]     = q3 bounded disassembly window after the saved return address
+    [post_return_constraints]  = q3 caller-side instructions likely to consume return values or persistent state
+    [reachable_functions]      = q3 flattened reachable call/jump targets from the current and caller-side code paths
+    current_function.control_flow_follow_depth = q2/q3 call/jump follow depth used for nested target analysis
     Error variables may also appear when collection fails
 
-For -q 1 and -q 2, the final request sent to the AI uses the structured 'variables' object.
+For -q 1, -q 2, and -q 3, the final request sent to the AI uses the structured 'variables' object.
 For -q 1 specifically, compact variables are used by default, but larger *_full variables are still kept unless
 you explicitly request shrinking with -maxsize.
 For -q 9, mona reads the template file and replaces placeholders such as [registers] and [pc_disasm]
