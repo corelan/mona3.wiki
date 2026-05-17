@@ -2059,6 +2059,7 @@ NOTE: -clean will delete files automatically, without asking for confirmation.
 - `-timeout <s>`: Optional base timeout in seconds for each provider request attempt. Use this when larger prompts or slower models time out. Timeout retries are attempted up to 5 times total. Each timeout retry adds 120 seconds and waits 10 seconds before resubmitting. For `ollama` and other local/self-hosted engines, you may need to increase this in line with the performance of the local model and hardware. For `ollama` and `customai`, configure `<engine>.response_field` if the returned text is nested inside JSON. (optional).
 - `engine.options.*`: Additional provider request options can be configured generically in `mona.ini` with keys such as `ollama.options.num_ctx=256000`. Model-specific overrides are also supported via keys such as `ollama.options.dolphin-llama3.num_ctx=256000`; these are only applied when that exact model is selected. (configuration note).
 - `-submit`: Skip the confirmation prompt and submit the AI request immediately. (optional).
+- `-upload`: OpenAI only. Upload the saved request file plus any `-l` / `-p` files and send a compact inline instruction that tells the model to use the uploaded request file as the authoritative prompt source. If this flag is not set, `tellme` embeds the rendered request and extra file contents directly in the text prompt. Upload mode requires the OpenAI Python SDK and does not use the direct HTTPS fallback path. (optional).
 - `-q <number>`: Required prompt profile. `1` = analyse the current crash state, `2` = analyse the current `EIP/RIP` function plus an optional extra function from `-a`, `3` = analyse whether a controlled heap chunk can steer execution to a target address or, without `-t`, discover the best reachable chunk-modification paths and controlled-data consumption sinks such as vftable use or indirect call/jmp, `9` = load a request template from `-f <file>`. Running `-q 1`, `-q 2`, or `-q 3` also rewrites `ai.q1`, `ai.q2`, or `ai.q3` in the configured working folder if one is set, otherwise next to `mona.ini`. Those templates are not used automatically; use `-q 9 -f <file>` to apply one. (mandatory).
 - `-a <address>`: Optional address/register/module!symbol/expression to analyse. With `-q 1`, this adds an extra heap target. With `-q 2`, this adds a second function analysis rooted at that location while keeping the live `EIP/RIP` function as the primary context. (optional).
 - `-c <address>`: With `-q 3`, required controlled heap chunk address. q3 treats this chunk as the attacker-controlled input and asks which offsets and values would be needed to influence reachable code paths. (conditional).
@@ -2078,7 +2079,7 @@ Ask an AI engine to analyze the current WinDBG debugger context.
 
 Supported engines:
     - offline (default when no mona.ini or MONA_AI_ENGINE default is configured; always saves the request without sending it)
-    - openai (recent common models: gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano; requires the OpenAI Python SDK)
+    - openai (recent common models: gpt-5.5, gpt-5.1, gpt-5-mini, gpt-5-nano; supports plain text submission by default and optional file uploads via -upload; the OpenAI Python SDK is required for -upload)
     - anthropic (recent common models: claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5; Cyber Verification Program approval can reduce friction for legitimate dual-use work on supported Claude surfaces; no Anthropic Python SDK required)
     - ollama (supports either an OpenAI-style /v1/responses URL or a native Ollama /api/generate URL; for reliable plain-text tellme output, prefer /api/generate; if you provide only a base URL, mona will use the native /api/generate path)
     - customai (generic POST JSON engine; posts {"model": ..., "prompt": ...} to <customai.url>)
@@ -2212,6 +2213,10 @@ Arguments:
                    and only reports the final request size. If you set -maxsize, mona will try to reduce lower-priority
                    evidence to stay within that target and will record any reductions under [omitted_sections]
     -submit      : Skip the confirmation prompt and submit the AI request immediately
+    -upload      : OpenAI only. Upload the saved request file plus any -l/-p files and submit a short inline instruction
+                   that tells the model to use the uploaded request file as the authoritative prompt source.
+                   If this flag is not set, tellme embeds the rendered request and any extra file contents directly in the text prompt.
+                   Upload mode requires the OpenAI Python SDK and does not use the direct HTTPS fallback path.
     -q <number>  : Required. Prompt profile to use:
                    1 = analyse the current crash state
                    2 = analyse the current EIP/RIP function, plus an optional extra function from -a
@@ -2282,6 +2287,7 @@ Examples:
     !mona tellme -e openai -q 3 -c eax -t kernel32!VirtualProtect -d 2
     !mona tellme -e openai -q 3 -c eax
     !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py
+    !mona tellme -e openai -q 1 -l alloc.txt,triage.txt -p poc.py -upload
     !mona tellme -e openai -model gpt-5-mini -q 1
     !mona tellme -e anthropic -model claude-sonnet-4-6 -q 1
     !mona tellme -e openai -q 1 -submit
