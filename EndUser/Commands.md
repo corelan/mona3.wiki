@@ -2517,7 +2517,7 @@ Arguments:
 
 **Summary**
 
-*Update mona to the latest version*
+*Update mona to the latest version. By default, this also refreshes already-installed optional Python packages used by mona (`keystone-engine`, `openai`, `anthropic`, `openai-agents`). Set `pip_update` to false in mona config to skip that package refresh step.*
 
 **Arguments**
 
@@ -2528,6 +2528,8 @@ Arguments:
 
 ```text
 Update mona to the latest version
+	Also refreshes already-installed optional Python packages (keystone-engine, openai,
+	anthropic, openai-agents) unless config setting 'pip_update' is set to false.
 	Optional argument:
 	     -simul    	  : Check for updates and simulate updating. Will show release notes if available.	
 	     -force    	  : Always overwrite local file(s) with downloaded copy if version/revision info is present.
